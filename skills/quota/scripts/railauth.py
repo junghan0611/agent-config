@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Credential loading and HTTP for the Claude, Codex and Antigravity quota rails.
+"""Credential loading and HTTP for quota providers.
 
 Never prints a raw token: credentials are read from local files straight
 into request headers and discarded. No retired-rail auth reads or refreshes.
@@ -20,9 +20,17 @@ AGY_TOKEN = os.path.join(HOME, ".gemini", "antigravity-cli", "antigravity-oauth-
 TIMEOUT = 15
 
 
-def _get(url, headers, data=None, method=None):
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
+def _get(url, headers, data=None, method=None, *, follow_redirects=True):
     req = urllib.request.Request(url, headers=headers, data=data, method=method)
-    with urllib.request.urlopen(req, timeout=TIMEOUT) as resp:
+    open_request = urllib.request.urlopen
+    if not follow_redirects:
+        open_request = urllib.request.build_opener(_NoRedirect()).open
+    with open_request(req, timeout=TIMEOUT) as resp:
         return resp, resp.read()
 
 

@@ -3,7 +3,7 @@
 
 This is the single source of truth: quota.py (text), --watch (TUI) and
 serve.py (web) all render *this* dict and never call a vendor endpoint
-themselves. Endpoints are undocumented -- see SKILL.md and
+themselves. See SKILL.md for endpoint contracts and
 ~/repos/gh/agent-config/.agent-reports/quota-checks-20260820.md.
 
 Normalized shape:
@@ -248,6 +248,7 @@ CACHE = os.path.join(CACHE_DIR, "rails.json")
 
 MIN_INTERVAL = {"claude": 180,       # seconds; measured Retry-After was 165
                 "antigravity": 180,  # undocumented; poll no harder than claude
+                "opencode-go": 180,
                 "deepseek": 300, "openrouter": 300}
 STALE_MAX = 6 * 3600            # older than this and the numbers are noise
 
@@ -281,16 +282,39 @@ def _age(entry, now):
     return (now - stamp).total_seconds() if stamp else None
 
 
-def _balance_json(key_name, url):
+def _api_json(key_name, url, *, user_agent=None, follow_redirects=True):
     key = _q._api_key(key_name)
     if not key:
         raise ValueError(f"{key_name} is not configured")
-    _, body = _q._get(url, headers={"Authorization": f"Bearer {key}", "Accept": "application/json"})
+    headers = {"Authorization": f"Bearer {key}", "Accept": "application/json"}
+    if user_agent:
+        headers["User-Agent"] = user_agent
+    _, body = _q._get(url, headers=headers, follow_redirects=follow_redirects)
     return json.loads(body)
 
 
+def collect_opencode_go():
+    data = _api_json("OPENCODE_API_KEY", "https://opencode.ai/inference/go/v1/usage",
+                     user_agent="agent-config-quota/1.0", follow_redirects=False)["usage"]
+    gauges = []
+    for key, label, window in (("rolling", "5h shared", "5h"),
+                               ("weekly", "7d shared", "7d"),
+                               ("monthly", "Monthly shared", "monthly")):
+        meter = data[key]
+        percent = meter["percent"]
+        status = meter["status"]
+        reset = _timestamp(meter["resetsAt"])
+        if type(percent) is not int or not 0 <= percent <= 100 or reset is None:
+            raise ValueError(f"Invalid OpenCode Go {key} usage meter")
+        if status not in ("ok", "rate-limited"):
+            raise ValueError(f"Unknown OpenCode Go {key} usage status")
+        gauges.append(gauge(key, label, percent, resets_at=_iso(reset), window=window,
+                            active=status == "rate-limited"))
+    return {"plan": None, "gauges": gauges}
+
+
 def collect_deepseek():
-    data = _balance_json("DEEPSEEK_API_KEY", "https://api.deepseek.com/user/balance")
+    data = _api_json("DEEPSEEK_API_KEY", "https://api.deepseek.com/user/balance")
     gauges = [gauge(row["currency"], "Remaining balance", None,
                     used=float(row["total_balance"]), unit=row["currency"])
               for row in data["balance_infos"]]
@@ -300,7 +324,7 @@ def collect_deepseek():
 
 
 def collect_openrouter():
-    data = _balance_json("OPENROUTER_API_KEY", "https://openrouter.ai/api/v1/credits")["data"]
+    data = _api_json("OPENROUTER_API_KEY", "https://openrouter.ai/api/v1/credits")["data"]
     remaining = round(float(data["total_credits"]) - float(data["total_usage"]), 6)
     return {"plan": "API wallet", "gauges": [gauge("credits", "Remaining account credits", None,
                                                      used=remaining, unit="USD")]}
@@ -310,6 +334,7 @@ RAILS = [
     ("claude", collect_claude),
     ("codex-cli", collect_work_codex_cli),
     ("antigravity", collect_antigravity),
+    ("opencode-go", collect_opencode_go),
     ("deepseek", collect_deepseek),
     ("openrouter", collect_openrouter),
 ]

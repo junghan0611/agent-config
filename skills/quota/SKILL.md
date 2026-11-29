@@ -1,6 +1,6 @@
 ---
 name: quota
-description: "회사 Codex·Claude·개인 agy 구독 상태를 한 번에 표시 — ChatGPT Pro/Codex의 plan-provided 윈도우, Claude 5h/7d 윈도우, Google AI Pro(Antigravity/agy)의 Gemini 5h 버킷, DeepSeek·OpenRouter API 잔액. Grok·Copilot은 사용 중단으로 수집하지 않는다. GLG가 다음 분신을 어느 rail로 보낼지 결정할 때 쓴다. Use when: '쿼터', '얼마 남았', '남은 크레딧', '어디로 보낼까', 'quota', 'usage', 'how much is left', 'which rail', 'rate limit check', 'agy 쿼터', 'antigravity', 'gemini 쿼터'."
+description: "Codex·Claude·Antigravity(agy)·OpenCode Go 쿼터와 DeepSeek·OpenRouter API 잔액을 표시한다. OpenCode Go는 유료 모델 전체가 공유하는 5h·주간·월간 사용률과 리셋 시각을 읽는다. GLG가 다음 분신을 어느 rail로 보낼지 결정할 때 쓴다. Use when: '쿼터', '얼마 남았', '남은 크레딧', '어디로 보낼까', 'quota', 'usage', 'how much is left', 'which rail', 'rate limit check', 'OpenCode Go 쿼터', 'agy 쿼터', 'antigravity', 'gemini 쿼터'."
 user_invocable: true
 ---
 
@@ -20,14 +20,14 @@ python3 {baseDir}/scripts/quota.py --json     # 정규화 스냅샷
 ./run.sh quota:json            # 정규화 스냅샷
 ```
 
-회사 Codex(네이티브 CLI), Claude, 개인 agy 쿼터와 DeepSeek·OpenRouter API 잔액을 한 화면에 정렬한다. 과거 이력도, 알림도 아니다 — **지금 이 순간의 상태**만
+Codex(네이티브 CLI), Claude, agy, OpenCode Go 쿼터와 DeepSeek·OpenRouter API 잔액을 한 화면에 정렬한다. 과거 이력도, 알림도 아니다 — **지금 이 순간의 상태**만
 답한다. 스크립트가 숫자를 찍으면, 에이전트가 그걸 읽어 GLG에게 산문으로 설명한다.
 
 ## 구조 — 수집 1개, 렌더러 3개
 
 ```
 scripts/railauth.py   자격증명 로딩 · HTTP
-scripts/collect.py    5 rail 조회 → 정규화 스냅샷  ← 유일한 진실
+scripts/collect.py    rail 조회 → 정규화 스냅샷  ← 유일한 진실
 scripts/render.py     막대 · 리셋 시계 · 텍스트 레이아웃 (TUI와 웹이 공유)
 scripts/quota.py      1회 / --watch(TUI) / --json
 scripts/serve.py      127.0.0.1 웹 + /api/snapshot.json
@@ -67,8 +67,9 @@ rail `status`는 셋이다: `ok` / `stale`(마지막 성공값 + 실패 이유) 
 | rail | 창 | 다음 리셋 (KST) | basis | 근거 |
 |---|---|---|---|---|
 | claude | 7d | 월 06:59:59 | `anchor` | 절대 시각만 옴. 5h/7d/7d-scoped 셋이 같은 경계 |
-| pi-codex | plan-provided (현재 Pro: 7d primary) | 응답 `reset_at` | `rolling` | product tier가 아니라 응답 window이 정본 |
+| codex-cli | plan-provided | 응답 `reset_at` | `rolling` | The response determines the primary and secondary window lengths. |
 | antigravity | Gemini 5h (응답에 창 길이 없음 — 추정) | 응답 `resetTime` | `anchor` | 사용 중엔 `resetTime`이 조회 사이에 고정, 첫 사용 정확히 5h 뒤였다. 안 쓰던 Claude/GPT 버킷은 매 조회 now+창으로 밀렸다 — 첫 사용 시점 고정으로 보임 (2026-11-15 실측) |
+| opencode-go | 5h · 7d · monthly | 응답 `resetsAt` | `anchor` | 5h starts with first usage, 7d resets Monday 09:00 KST, and monthly resets with the paid period. The endpoint supplies no monthly start, so monthly pacing is omitted. |
 `basis`는 **엔드포인트가 실제로 알려준 것만** 기록한다. 절대 시각 하나만 오는 rail을
 "롤링"이라 단정하지 않는다(`anchor`). 그래서 화면은 항상 요일과 남은 시간을 같이 찍는다 —
 "7일 남음"만으로는 어느 요일에 벽이 오는지 알 수 없다.
@@ -80,7 +81,7 @@ rail `status`는 셋이다: `ok` / `stale`(마지막 성공값 + 실패 이유) 
 
 | rail | 창 | 경과 | 사용 | 배속 | 읽기 |
 |---|---|---|---|---|---|
-| pi-codex | 7d | 17% | 49% | **2.9배** | 하루 만에 사흘치를 태움 |
+| codex-cli | 7d | 17% | 49% | **2.9배** | 하루 만에 사흘치를 태움 |
 | claude | 7d Fable | 18% | 28% | 1.5배 | 약간 앞섬 |
 
 - 막대의 `┃`(웹은 파란 세로선)가 **기간 경과 지점**. 채움이 마커를 넘어가면 앞당겨 쓴 것.
@@ -109,26 +110,26 @@ rail `status`는 셋이다: `ok` / `stale`(마지막 성공값 + 실패 이유) 
 
 | rail | 무엇을 재나 | 엔드포인트 |
 |---|---|---|
-| codex-cli | 회사 Codex 구독 — endpoint가 준 primary·secondary window 사용률 | `GET chatgpt.com/backend-api/wham/usage` |
+| codex-cli | Codex subscription — primary and secondary window usage from the response | `GET chatgpt.com/backend-api/wham/usage` |
 | deepseek | Remaining balance per currency | `GET api.deepseek.com/user/balance` |
 | openrouter | Remaining account credits (`total_credits − total_usage`), not a key spending cap | `GET openrouter.ai/api/v1/credits` |
 | claude | Claude Code 구독 — `limits[]` (5h 세션 · 7d 전체 · 7d 모델별) | `GET api.anthropic.com/api/oauth/usage` |
-| antigravity | 개인 Google AI Pro — Gemini 모델 버킷 최솟값만. `remainingFraction`만 와서 퍼센트만 | `POST daily-cloudcode-pa.googleapis.com/v1internal:` `loadCodeAssist`(plan=`paidTier.name`) · `retrieveUserQuota` |
+| antigravity | AGY Gemini quota — lowest `remainingFraction` across Gemini model buckets | `POST daily-cloudcode-pa.googleapis.com/v1internal:` `loadCodeAssist` (plan from `paidTier.name`) · `retrieveUserQuota` |
+| opencode-go | Go subscription — shared 5h, weekly and monthly used percentages and reset times | [GET opencode.ai/inference/go/v1/usage](https://dev.opencode.ai/docs/console/go/#usage) |
 
 ## 자격증명
 
 토큰은 파일에서 읽어 요청 헤더로 바로 흘려보내고 절대 출력/로그하지 않는다.
 
-- `${CODEX_HOME:-~/.codex}/auth.json` — Work ChatGPT login for the `codex-cli` quota rail. Pi’s work token and old `pi-codex` cache are not used.
+- `${CODEX_HOME:-~/.codex}/auth.json` — Native Codex CLI ChatGPT login for the `codex-cli` quota rail.
 - API wallets read `DEEPSEEK_API_KEY` / `OPENROUTER_API_KEY` from the process environment or simple literal assignments in `~/.env.local` (not sourced). Balance reads make no inference requests and are cached for five minutes.
-- Pi’s personal `openai` (Sign in with ChatGPT) has no verified quota lookup path (work endpoint returned 401). It is not polled or substituted with work usage. Reopen any quota TUI/web process started before this change.
+- OpenCode Go reads `OPENCODE_API_KEY` from the same sources. Use a Go-enabled key. The read-only usage request uses a tool-specific User-Agent, rejects redirects, and uses a three-minute cache.
 - `~/.claude/.credentials.json` — `claudeAiOauth.accessToken`
 - `~/.gemini/antigravity-cli/antigravity-oauth-token` — `token.access_token`. **직접 OAuth refresh는 하지 않고, 만료(`expiry <= now`) 시에만 `agy models`를 1회 실행해 agy가 스스로 갱신하게 한 뒤 다시 읽는다.** 여전히 만료면 `stale`(캐시 6시간 안) 또는 `UNAVAILABLE — agy token expired — open agy once to refresh it`. 토큰 파일 구조를 볼 때 값을 출력하지 말 것 — 키 이름과 길이만.
 
 ## 취약점 — 정직하게
 
-세 종류의 엔드포인트 중 **공식 문서에 실린 것은 없다**. 전부 각 벤더의 공식 CLI/앱이 내부적으로
-때리는 걸 관찰해서 찾은 것 — 벤더가 언제든 바꿀 수 있다. 실패는 개별 rail 단위로 격리된다:
+OpenCode Go와 API 잔액은 공개 엔드포인트를 쓴다. Claude·Codex·Antigravity 쿼터는 각 CLI/앱의 내부 엔드포인트를 사용한다. 실패는 개별 rail 단위로 격리된다:
 한 엔드포인트가 죽어도 `UNAVAILABLE — <이유>`만 찍고 나머지는 계속 진행한다.
 
 - **claude**: `api/oauth/usage` — **가장 예민하다.** 2026-08-25 실측: 응답
@@ -140,23 +141,18 @@ rail `status`는 셋이다: `ok` / `stale`(마지막 성공값 + 실패 이유) 
   그래서 폴링을 3중으로 막는다:
   1. `collect.py`의 `MIN_INTERVAL["claude"] = 180`초 — 그 안에 다시 부르면 아예 안 때리고
      캐시를 준다(측정된 Retry-After 165초보다 넉넉하게)
-  2. `--watch`/`serve.py` 기본 주기 **300초** — 자주 부르면 claude 엔드포인트가 답을 안 준다(429)
+  2. `--watch`와 웹을 합쳐 60초에 한 번, 조회 시각이 된 rail 하나만 요청한다. Claude는 위 180초 간격을 함께 적용한다.
   3. 그래도 429가 나면 `~/.local/share/quota/rails.json`의 **마지막 성공값을 `stale`로
      표시해 계속 보여준다** — 4분 지난 18%가 빈칸보다 낫다 (6시간 넘으면 버린다)
   응답의 `limits[]`가 정본이다 — `five_hour`/`seven_day`보다 넓고(모델별 scoped 창),
   `is_active`로 지금 물리는 창을 알려준다. 둘 다 없는 옛 응답용 폴백이 collect.py에 있다.
-- **codex**: `wham/usage` — Codex CLI 자체의 60초 폴러가 때리는 것과 같은 엔드포인트라, 이게
-  깨지면 공식 CLI의 상태 표시도 같이 깨진다(카나리아 겸용). **창 길이는 요금제마다 달라질 수
-  있으므로 `plan_type`과 primary/secondary window를 응답 그대로 읽는다.** GLG의 ChatGPT Pro
-  승격(2026-09-10) 직후 receipt는 `plan_type:"prolite"`, `7d primary`, 0%였다; 화면은 이
-  내부 식별자를 `ChatGPT Pro (prolite)`로 보인다.
+- **codex** uses the native CLI's `wham/usage` endpoint. Plan labels and primary/secondary window lengths depend on the response.
 - **antigravity**: agy 바이너리가 `quota_manager` / `Cache(retrieveUserQuotaSummary)`로 때리는
   Cloud Code 내부 API(`daily-cloudcode-pa`, agy 로그에서 발견, 2026-11-15). 읽기 전용 2회 POST,
   `MIN_INTERVAL` 180초. agy로는 Gemini만 쓴다(GLG, 2026-11-15) — `retrieveUserQuotaSummary`가
   주는 Claude/GPT 그룹 weekly·5h는 일부러 안 찍고 호출도 안 한다. Gemini는 그룹 요약이 없어
   `gemini-*` 버킷 중 최소 `remainingFraction`을 한 게이지로 묶는다(실측상 전부 같은 값). 창
-  길이는 응답에 없고 5h는 위 리셋 표의 관측에서 추정한 값이다. `currentTier`는 `free-tier`로 오고 구독은 `paidTier`
-  (`g1-pro-tier` / Google AI Pro)에 실린다.
+  길이는 응답에 없고 5h는 위 리셋 표의 관측에서 추정한 값이다. 요금제 표시는 응답의 `paidTier`를 따른다.
 
 검증 원본(실제 응답 예시, 발견 경위, 채택하지 않기로 한 오픈소스 대안 비교)은
 `~/repos/gh/agent-config/.agent-reports/quota-checks-20260820.md`.

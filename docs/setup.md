@@ -41,18 +41,20 @@ pia() { _pi_garden_pi --entwurf-control --emacs-agent-socket server "$@"; }
 # Current model launchers (see MODELS.md); default effort is medium.
 # openai-codex/gpt-6.1-terra is listed with 500K context; no inference test here.
 pit() { _pi_garden_pi --entwurf-control --emacs-agent-socket server --model openai-codex/gpt-6.1-terra --thinking medium "$@"; }
-pis() { _pi_garden_pi --entwurf-control --emacs-agent-socket server --model openai-codex/gpt-6.1-sol --thinking medium "$@"; }
+pis() { _pi_garden_pi --entwurf-control --emacs-agent-socket server --model openai-codex/gpt-6.2-sol --thinking medium "$@"; }
+piod() { _pi_garden_pi --entwurf-control --emacs-agent-socket server --model opencode-go/deepseek-v4.1-flash --thinking high "$@"; }
+alias ccf='claude --model fable --effort medium'
 
-# pi-durable: env-first BG aggregate + native badge. Current supplier: Entwurf 0.45.0 / Pi 1.4.0 SDK.
+# pi-durable: env-first BG aggregate + native badge. See pi-durable/README.md for the supplier contract.
 # Historical API-0 and installed fixture scopes remain in pi-durable/README.md.
 # New session: provider + exact model + task-wide width. Thinking is the model :level suffix.
 # Every process names its native module explicitly; put that path in the helper once.
 pdt() {
-	entwurf pi-durable --provider openai-codex --model gpt-6.1-sol:medium \
+	entwurf pi-durable --provider openai-codex --model gpt-6.1-terra:medium \
 		--width task-wide --native-module "$HOME/repos/gh/agent-config/pi-durable/index.mjs" "$@"
 }
 pds() {
-	entwurf pi-durable --provider openai-codex --model gpt-6.1-sol:medium \
+	entwurf pi-durable --provider openai-codex --model gpt-6.2-sol:medium \
 		--width task-wide --native-module "$HOME/repos/gh/agent-config/pi-durable/index.mjs" "$@"
 }
 # Reopen this cwd's newest-created saved session. Do not pass fresh-only provider/model/width flags.

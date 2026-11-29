@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Remaining quota across the three active model rails GLG routes siblings onto.
+"""Subscription quota and API wallet balances.
 
     quota.py                one shot, plain text
     quota.py --watch [SEC]  TUI: full-screen, refreshes in place (default 60s)
@@ -7,8 +7,7 @@
 
 All three render collect.snapshot(); no renderer ever calls a vendor
 endpoint itself. A dead endpoint prints as UNAVAILABLE for that rail
-only and never stops the others. Endpoints are undocumented -- see
-SKILL.md and .agent-reports/quota-checks-20260820.md.
+only and never stops the others. See SKILL.md for endpoint details.
 """
 
 import json

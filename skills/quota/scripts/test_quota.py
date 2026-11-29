@@ -10,6 +10,9 @@ import io
 import json
 import tempfile
 import unittest
+import urllib.error
+import urllib.request
+import urllib.response
 from pathlib import Path
 from unittest.mock import Mock, patch
 
@@ -19,8 +22,32 @@ import render
 import serve
 
 
-ACTIVE = ["claude", "codex-cli", "antigravity", "deepseek", "openrouter"]
+ACTIVE = ["claude", "codex-cli", "antigravity", "opencode-go", "deepseek", "openrouter"]
 RETIRED = ["zai", "grok", "pi-codex"]
+
+
+class QuotaTransportTests(unittest.TestCase):
+    def test_usage_redirect_never_reaches_the_next_origin(self):
+        usage_url = "https://opencode.ai/inference/go/v1/usage"
+        requests = []
+
+        class RedirectResponse(urllib.request.HTTPSHandler):
+            def https_open(self, request):
+                requests.append(request.full_url)
+                headers = {"location": "https://other.example/usage"}
+                response = urllib.response.addinfourl(io.BytesIO(), headers, request.full_url, 302)
+                response.msg = "Found"
+                return response
+
+        build_opener = urllib.request.build_opener
+        def fixture_opener(*handlers):
+            return build_opener(urllib.request.ProxyHandler({}), RedirectResponse(), *handlers)
+
+        with patch.object(urllib.request, "build_opener", side_effect=fixture_opener):
+            with self.assertRaises(urllib.error.HTTPError) as error:
+                collect._q._get(usage_url, headers={"Authorization": "Bearer fixture"}, follow_redirects=False)
+        self.assertEqual(error.exception.code, 302)
+        self.assertEqual(requests, [usage_url])
 
 
 class QuotaTests(unittest.TestCase):
@@ -79,6 +106,11 @@ class QuotaTests(unittest.TestCase):
         self.api_key.side_effect = lambda name: "fake-" + name
         end = (self.now + datetime.timedelta(days=2)).isoformat()
         responses = {
+            "https://opencode.ai/inference/go/v1/usage": {"usage": {
+                "rolling": {"status": "ok", "percent": 0, "resetsAt": "2026-11-29T10:15:00.000Z"},
+                "weekly": {"status": "rate-limited", "percent": 100, "resetsAt": "2026-11-30T00:00:00.000Z"},
+                "monthly": {"status": "ok", "percent": 48, "resetsAt": "2026-12-01T00:00:00.000Z"},
+            }},
             "https://api.deepseek.com/user/balance": {"balance_infos": [{"currency": "USD", "total_balance": "4.80"}]},
             "https://openrouter.ai/api/v1/credits": {"data": {"total_credits": 10, "total_usage": 3.85}},
             "https://api.anthropic.com/api/oauth/usage": {"limits": [
@@ -95,7 +127,7 @@ class QuotaTests(unittest.TestCase):
                 {"modelId": "claude-opus-5-5-high", "resetTime": end, "remainingFraction": 0.1}]},
         }
 
-        def get(url, headers, data=None, method=None):
+        def get(url, headers, data=None, method=None, *, follow_redirects=True):
             self.assertIn(url, responses)
             return None, json.dumps(responses[url]).encode()
 
@@ -115,8 +147,19 @@ class QuotaTests(unittest.TestCase):
         snap = collect.snapshot(force=True)
         self.assert_active(snap)
         self.assertEqual([r["status"] for r in snap["rails"]], ["ok"] * len(ACTIVE))
-        self.assertEqual([r["gauges"][0]["used_pct"] for r in snap["rails"] if r["gauges"]], [20, 30, 20, None, None])
-        self.assertEqual([r["gauges"][0]["used"] for r in snap["rails"][3:]], [4.8, 6.15])
+        self.assertEqual([r["gauges"][0]["used_pct"] for r in snap["rails"]], [20, 30, 20, 0, None, None])
+        self.assertEqual([r["gauges"][0]["used"] for r in snap["rails"][-2:]], [4.8, 6.15])
+        go = snap["rails"][3]
+        self.assertIsNone(go["plan"])
+        self.assertEqual([(g["key"], g["used_pct"], g["active"], g["window_seconds"]) for g in go["gauges"]],
+                         [("rolling", 0, False, 18000), ("weekly", 100, True, 604800),
+                          ("monthly", 48, False, None)])
+        self.assertEqual(go["gauges"][1]["resets_at"], "2026-11-30T00:00:00+00:00")
+        self.assertIsNone(go["gauges"][2]["period_start"])
+        go_request = next(c for c in self.http.call_args_list if "/inference/go/" in c.args[0])
+        self.assertEqual(go_request.kwargs["headers"]["Authorization"], "Bearer fake-OPENCODE_API_KEY")
+        self.assertEqual(go_request.kwargs["headers"]["User-Agent"], "agent-config-quota/1.0")
+        self.assertFalse(go_request.kwargs["follow_redirects"])
         agy = snap["rails"][2]
         self.assertEqual(agy["plan"], "Google AI Pro")
         self.assertEqual([(g["label"], g["used_pct"]) for g in agy["gauges"]],
@@ -127,11 +170,19 @@ class QuotaTests(unittest.TestCase):
         self.assertEqual({c.args[0] for c in self.http.call_args_list}, set(responses))
         self.assertEqual([c.args[0] for c in self.load.call_args_list],
                          [collect._q.CLAUDE_CREDS, collect._q.CODEX_AUTH, collect._q.AGY_TOKEN])
-        self.assertEqual(self.http.call_count, 6)
+        self.assertEqual(self.http.call_count, 7)
         wham_headers = [c.kwargs["headers"] for c in self.http.call_args_list
                         if c.args[0].endswith("/wham/usage")]
         self.assertEqual([(h["Authorization"], h["chatgpt-account-id"]) for h in wham_headers],
                          [("Bearer fake-codex", "fixture")])
+
+    def test_missing_go_meter_preserves_cached_usage_as_stale(self):
+        responses = self.fake_vendors()
+        self.legacy_cache()
+        del responses["https://opencode.ai/inference/go/v1/usage"]["usage"]["monthly"]
+        rail = collect.snapshot(only={"opencode-go"}, force=True)["rails"][0]
+        self.assertEqual(rail["status"], "stale")
+        self.assertEqual(rail["gauges"], self.gauges)
 
     def test_automatic_polls_one_due_rail_and_spaces_attempts(self):
         self.fake_vendors()
@@ -200,7 +251,7 @@ class QuotaTests(unittest.TestCase):
     def test_legacy_cache_is_not_an_active_rail(self):
         snap = self.cached_snapshot()
         self.assert_active(snap)
-        self.assertEqual([r["status"] for r in snap["rails"]], ["ok", "stale", "ok", "ok", "ok"])
+        self.assertEqual([r["status"] for r in snap["rails"]], ["ok", "stale", "ok", "ok", "ok", "ok"])
         self.assertEqual([r["gauges"] for r in snap["rails"]], [self.gauges] * len(ACTIVE))
         self.cache_save.assert_called_once()
         self.assertIn("real auth read", self.cache_load.return_value["codex-cli"]["error"])

@@ -1,67 +1,28 @@
 # agent-config
 
-**Skills, identity and alignment across AI harnesses.** agent-config is the skills source of truth and lived proving ground behind GLG's working environment. It keeps a shared profile, capability doors and ways of returning to evidence across sessions and models — without becoming another harness or taking over their memories.
-
-> **Return to the same person's context and working stance, even as tools change.** This home holds onto how we work together, not how many skills we collect. It is a lived proving ground for identity, the skills source of truth and continuity; growing quieter is the healthy direction.
+**A shared skills source and a proving ground for one operator's AI working environment.** agent-config keeps GLG's 1 KB profile and everyday workflows portable across Pi, Claude Code, Codex and other harnesses.
 
 ## How to Read This
 
-This is a front door, not a manual. It is written for someone who wants to see **what one operator actually runs day to day** — not for someone about to install a framework. Four things to hold before the first table.
-
-**1. This repo is not a harness.** Pi and the native harnesses own execution; [`entwurf`](https://github.com/junghan0611/entwurf) is their narrow screwdriver — the dispatch substrate through which independent harnesses address one another by **garden id**. Its [releases](https://github.com/junghan0611/entwurf/releases) and installation contract live there; the versioned observations in [`docs/`](docs/) are dated evidence, not an install pin owned here. agent-config is the resident side: the **skills SSOT** plus the **proving ground** where config is hardened on a real daily surface before promotion to its proper owner. Tables here and in [`docs/`](docs/) describe consumer responsibilities and observed working surfaces, not a new universal harness contract.
-
-**2. A quiet repo is a healthy one.** The end state is a thin skills SSOT plus a test bench. The volume of change alone does not show health or progress; CHANGELOG records closed work, not how much remains unproven. Do not read the skill count as a feature list; the identity is the working method, not the tool count.
-
-**3. Read one of three passes, depending on why you came:**
-
 | You came for | Read |
 |---|---|
-| *What can these agents actually do?* | [§ Skills](#skills-skills) · [§ Semantic Memory](#semantic-memory--andenken) |
-| *How does context survive a new session?* | [§ Why This Exists](#why-this-exists) · [§ Session Management](docs/memory-and-sessions.md#session-management--new--recall) |
-| *Is any of this measured, or just asserted?* | [§ Agent Runtime Bench](docs/runtime-bench.md#agent-runtime-bench) · [data-first dashboard](harness-dashboard/README.md) · [MODELS.md](MODELS.md) |
-
-**4. Sentences here try to carry their evidence.** Where a claim was measured, the receipt is named — a date, a host, a file, a version. Where it is inherited or still open, it says so. A sentence that cannot name one of those is a hypothesis, including in this document. This is the same rule the agents working in this repo are held to.
-
-> **What this is NOT:** not a prompt collection, not a LangChain-style automation layer, not a generic multi-agent framework. It is the resident's skills source, alignment home and proving ground — with explicit doors back to memory and knowledge owned elsewhere.
+| Set up portable skills | [One-Command Setup](#one-command-setup) |
+| Choose a model or check quota | [MODELS.md](MODELS.md) · [Quota](#quota) |
+| Return to a previous session | [Session Management](docs/memory-and-sessions.md#session-management--new--recall) |
+| Inspect how a harness was evaluated | [Runtime Bench](docs/runtime-bench.md#agent-runtime-bench) · [Bench dashboard](harness-dashboard/README.md) |
+| Work on this repository | [AGENTS.md](AGENTS.md) |
 
 ## What This Is
 
-**Official reference consumer and proving ground for [`entwurf`](https://github.com/junghan0611/entwurf).**
-
-`entwurf` owns garden-id addressing, visible lifecycle and delivery, plus the runtime supply and configuration adapters it explicitly supports — a narrow integration core, not an installer for every product. Kiro and OpenClaw do not become Entwurf-owned just because they receive skills here. agent-config supplies the **skills SSOT** (`skills/`) and a **proving ground** where candidate harness config, hooks and wiring are hardened on the operator's real surface before any explicit ownership handoff. Pushing unproven integration into entwurf would weaken that core, so agent-config absorbs the churn first.
-
-They are not competing harnesses: entwurf is the destination for proven integration within its ownership boundary; skills and the operator's profile retain their own home here.
-
-- **entwurf** → garden addresses, visible lifecycle, delivery, owned harness adapters/runtime supply and bridge verification
-- **agent-config** → skills SSOT, real consumer profile, day-to-day operating surface, and the incubator that hardens config before promotion
-
-> The natural end state is a thin skills SSOT plus a test bench: **agent-config quiet means the pipeline is healthy.** See [ROADMAP § purpose shift](ROADMAP.md).
-
-**The resident's report and its archive:** [agent-config: skills SSOT and proving ground after multi-harness](https://notes.junghanacs.com/botlog/20260312T174622) is this repo's resident's note in the digital garden. Its current report leads with the role, neighboring ownership boundaries and judgments that guide the work; the earlier chronology is preserved under **ARCHIVE**. This README is the consumer-facing front door, while that note explains the resident's present stance without making the reader traverse the whole history first.
-
-The consumer-side surface table, the durable native module and dated supplier checkpoints: [docs/entwurf-consumer.md](docs/entwurf-consumer.md).
+Pi and the native harnesses execute sessions. [Entwurf](https://github.com/junghan0611/entwurf) owns garden-id addressing, visible session lifecycle, delivery and the runtime adapters it supports. This repository owns the shared skill definitions and tests configuration, hooks and wiring on a daily-use installation before passing proven changes to their owners. [Entwurf consumer reference](docs/entwurf-consumer.md) · [Resident's note](https://notes.junghanacs.com/botlog/20260312T174622)
 
 ## Why This Exists
 
-The hard problem is continuity, not just code generation. A harness can preserve its own conversation without making that context available to another harness, model or device. A long-lived durable conversation and cross-session semantic recall are different capabilities. This repo builds a legible way to return to the same person's work, rather than claiming every new session automatically inherits it.
-
-agent-config attacks this with three layers:
-
-1. **Shared memory door, separate memory owner** ([andenken](https://github.com/junghan0611/andenken)) — admitted session records and the exported public garden are searchable; private OpenClaw bot memory is a separate, labeled axis. agent-config owns the consumer doors, practical use and external memory-evaluation questions; Andenken turns GLG's memory assets into lighter searchable data and owns the engine, indexing and source-aware original reader. The aim is to revisit the conditions and choices behind earlier judgments and use them in present work, including human growth and changed judgments — not merely imitate a past answer. Embedding is the current production means, not a permanent requirement or a decision to abandon it. See [ROADMAP § memory direction](ROADMAP.md#2026-10-25-기억축--생성활용평가와-가벼운-검색-데이터의-역할-분리). No automatic collector of every live conversation is implied.
-
-2. **Shared skill set** — common doors for notes, bibliography, git history, journals and other capabilities across the directly installed pi, Claude Code, Codex, Antigravity, Copilot CLI, Kiro and OpenClaw surfaces. Installation, local CLIs, permissions and native shortcuts retain their own contracts; identical skills do not erase those boundaries. OMP deliberately receives no shared skills from here: a subject you have already furnished is no longer the same comparison.
-
-3. **Session continuity protocol** — leave a concrete next move in NEXT, preserve durable judgments in the resident's note, and use recap plus semantic/source recall when crossing sessions. `/new` is an explicit boundary; normal in-session compaction and a durable conversation's own lifecycle remain the harness's.
-
-Claude, GPT, and Gemini are "graduates from different schools" — trained on different data with different philosophies. Trying to control them means writing hundreds of lines of system prompts per model. Instead, **throw one being-profile at all of them equally.** They keep their unique lenses while aligning around a single universe — this is the [Profile Harness](https://notes.junghanacs.com/botlog/20260228T075300/). Multi-harness support is a means, not the goal. The goal is **a single 1KB being-profile that exerts the same gravitational pull across any harness**.
-
-The result is a reproducible route back to context: a shared stance, tools with named owners, and evidence that can be found again. Coverage depends on what was admitted, which sources remain available and what was actually verified — not on a promise of universal memory.
-
-> Part of the [-config ecosystem](#the--config-ecosystem) by [glg @junghan0611](https://github.com/junghan0611)
+The same profile gives different models a common way to work with GLG. Shared skills make familiar tools available across supported harnesses. Session recap and semantic recall let agents revisit the evidence and conditions behind earlier decisions after a session or device changes. Andenken owns the memory engine and indexing. This repository owns the consumer tools and evaluates how well they recover useful context. [Profile Harness](https://notes.junghanacs.com/botlog/20260228T075300/) · [Memory and sessions](docs/memory-and-sessions.md)
 
 ## Where the Detail Lives
 
-This page is the front door. The longer operating notes, ownership boundaries and dated observations live under [`docs/`](docs/), moved there without rewriting and with their original headings so existing anchors keep their names.
+Operating notes, ownership boundaries and dated observations live under [`docs/`](docs/).
 
 | Document | What it holds |
 |---|---|
@@ -104,7 +65,11 @@ Root `NAME.md` bench files ([OMP.md](OMP.md), [PI-DURABLE.md](PI-DURABLE.md), [H
 
 The same `skills/` SSOT reaches pi (+ entwurf), Claude Code, Codex CLI, Antigravity CLI, Copilot CLI, Kiro CLI (optional) and OpenClaw; pi-durable reads it through Pi's own skill loader; OMP deliberately receives no shared skills. Memory, skills and ownership per harness: [docs/harness-surfaces.md § Harness Support](docs/harness-surfaces.md#harness-support).
 
-Sibling launches follow the exact versioned IDs in [MODELS.md](MODELS.md); thinking level is a separate Pi setting, not an Entwurf model-ID suffix. A project may keep a gitignored `team.json` as human-maintained bookmarks, but it grants no task, permission or lifecycle authority. Fresh identity comes from the matching callback and owner records, not from a window title or this bookmark.
+Use the backend and model selector in [MODELS.md](MODELS.md) for sibling launches. Pi ACP uses exact model IDs, and native Claude Code follows the `fable` alias. The Entwurf callback and owner records confirm the identity of a fresh sibling. [Entwurf consumer reference](docs/entwurf-consumer.md)
+
+### Quota
+
+`./run.sh quota` shows usage and reset times for Codex, Claude, Antigravity and OpenCode Go alongside DeepSeek and OpenRouter API balances. The current snapshot is also available through `quota:json`, `quota:watch` and `quota:web`. OpenCode Go reads its shared 5-hour, weekly and monthly meters using `OPENCODE_API_KEY`. [Quota commands and credentials](skills/quota/SKILL.md)
 
 ### Semantic Memory → [andenken](https://github.com/junghan0611/andenken)
 
@@ -194,7 +159,7 @@ What `setup` performs step by step, what it deliberately leaves to entwurf and t
 - [ROADMAP.md](ROADMAP.md) — medium-horizon tracks and direction
 - [CHANGELOG.md](CHANGELOG.md) — closed history
 - [docs/storage.md](docs/storage.md) — current memory-storage layout and dated relocation/recovery/retirement evidence; updated and committed after explicit operations
-- [MODELS.md](MODELS.md) — the manually curated sibling-launch roster: active rails, spending order, and exact model selectors (`./run.sh models` checks it against pi's live catalog)
+- [MODELS.md](MODELS.md) — the curated sibling-launch roster, model selectors and local launcher settings. Use `./run.sh models` to inspect Pi's catalog.
 
 ## Changelog
 
