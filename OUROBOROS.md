@@ -105,7 +105,7 @@ skills, OpenCode는 plugin+AGENTS.md, Pi/GJC는 bridge
 (`docs/runtime-capability-matrix.md`, 읽음). 조용히 버리지 않는다.
 이건 정직한 관측이고, 배울 후보다.
 
-우리 `entwurf_fresh_call` backend는 4 (pi / claude-code / copilot / omp).
+이 조사 당시 `entwurf_fresh_call` backend는 4개(pi / claude-code / copilot / omp)였다. 현행 호출 목록이 아니며 OMP 지원은 이후 종료됐다.
 OS 면은 entwurf#78. 숫자를 따라가려 하지 않는다.
 
 ---

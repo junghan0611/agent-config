@@ -326,7 +326,7 @@ def main():
                   (parsed_bad, bool(bad_err and "attachIncarnation" in bad_err)), (None, True))
         check("known attachIncarnation does not permit other unknown keys",
               "stray" in (parse_defect({**base, "attachIncarnation": incarnation, "stray": 1}) or ""), True)
-        check("omp is a certified v3 citizen", parse_defect({**base, "backend": "omp"}), None)
+        check("retired omp v3 record remains readable", parse_defect({**base, "backend": "omp"}), None)
         check("missing nativeSessionId is a defect",
               "nativeSessionId" in (parse_defect({**base, "nativeSessionId": ""}) or ""), True)
         check("bogus backend is a defect",

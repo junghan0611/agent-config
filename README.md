@@ -63,7 +63,7 @@ Root `NAME.md` bench files ([OMP.md](OMP.md), [PI-DURABLE.md](PI-DURABLE.md), [H
 
 ### Harnesses
 
-The same `skills/` SSOT reaches pi (+ entwurf), Claude Code, Codex CLI, Antigravity CLI, Copilot CLI, Kiro CLI (optional) and OpenClaw; pi-durable reads it through Pi's own skill loader; OMP deliberately receives no shared skills. Memory, skills and ownership per harness: [docs/harness-surfaces.md § Harness Support](docs/harness-surfaces.md#harness-support).
+The same `skills/` SSOT reaches pi (+ entwurf), Claude Code, Codex CLI, Antigravity CLI, Copilot CLI, Kiro CLI (optional) and OpenClaw; pi-durable reads it through Pi's own skill loader. Memory, skills and ownership per harness: [docs/harness-surfaces.md § Harness Support](docs/harness-surfaces.md#harness-support).
 
 Use the backend and model selector in [MODELS.md](MODELS.md) for sibling launches. Pi ACP uses exact model IDs, and native Claude Code follows the `fable` alias. The Entwurf callback and owner records confirm the identity of a fresh sibling. [Entwurf consumer reference](docs/entwurf-consumer.md)
 

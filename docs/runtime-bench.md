@@ -17,7 +17,7 @@ Ten subjects sit on this bench, and they ask different questions:
 | Subject | Question | Standing |
 |---|---|---|
 | [Hermes Agent](https://github.com/NousResearch/hermes-agent) | Does a self-learning runtime out-write a hand-authored skill set? | candidate, pinned, not adopted |
-| [oh-my-pi](https://github.com/can1357/oh-my-pi) (`omp`) | Can one visible parent call an in-process team while reducing GLG's inspection hops? | **Under observation (2026-10-14)** — addressed message round trip confirmed; operator visibility and token burden remain concerns ([OMP.md](../OMP.md)) |
+| [oh-my-pi](https://github.com/can1357/oh-my-pi) (`omp`) | Can one visible parent call an in-process team while reducing GLG's inspection hops? | **Retired (2026-11-29)** — prior addressed round trip and operator visibility concerns preserved as research ([OMP.md](../OMP.md)) |
 | [prime-agent](https://github.com/junghan0611/prime-agent) (fork) | Can a Lisp workspace stand up the RLM loop a Python REPL carries today? | **built here**, not installed — matrix in [PRIME.md](../PRIME.md) |
 | [Ouroboros](https://github.com/Q00/ouroboros) | Besides entwurf, how does a popular Agent OS carry task-memory across harnesses, and how does it run long? | candidate, **not pinned, not installed** — matrix in [OUROBOROS.md](../OUROBOROS.md) |
 | [herdr](https://github.com/herdrdev/herdr) | Besides our tmux/entwurf floor, how does an agent-terminal runtime show stuck panes and survive detach? | **last local runtime observation: 0.9.1 on 2026-09-21; not re-measured here.** Later Entwurf plugin/release receipts are supplier evidence, not a local runtime re-test; the reviewed 0.45.0 supplier contract keeps Herdr's separately owned runtime lock and Pi/Claude Code-only launch boundary. The earlier public demo is Pi ↔ native Claude Code, not durable fresh-target support — matrix in [HERDR.md](../HERDR.md) |
@@ -60,18 +60,18 @@ What that leaves is a runtime that reaches Claude, GPT (`openai-codex` OAuth) an
 
 The comparison target is not another product. It is this repo's own loop — `AGENTS.md` + `skills/` + semantic memory + `botlog`/`NEXT` — and the honest question is whether a machine-written skill trail is more transparent and reproducible than the hand-written one.
 
-The second runtime is [oh-my-pi](https://github.com/can1357/oh-my-pi) (`omp`) — a fork of the harness this repo already runs, tuned as a coding-first surface and evaluated as a **working-submarine candidate**, not an established operating role (GLG, 2026-10-14). One visible OMP parent receives one garden id and calls its internal agents in process for the work it is given. The parent, not the agent profiles, chooses which models to call from the task and the quota currently available. Each profile binds only a name to its model and says “Assist the GLG-requested sibling”; it does not assign rank, speed, cost, context, or a fixed role. The question is **whether the operator can follow and steer the work with less burden**. Fewer inspection boundaries alone do not establish that; GLG's 2026-10-14 experience also raises token-use concerns, without a quantitative comparison.
+The second runtime is [oh-my-pi](https://github.com/can1357/oh-my-pi) (`omp`) — a fork of the harness this repo already runs, tuned as a coding-first surface and evaluated as a **working-submarine candidate**, not an established operating role (2026-10-14). In that experiment one visible OMP parent received one garden ID and called its internal agents in process. The parent, not the agent profiles, chose models based on the task and available quota. Each profile bound a name to its model and said “Assist the GLG-requested sibling”; it does not assign rank, speed, cost, context, or a fixed role. The question is **whether the operator can follow and steer the work with less burden**. Fewer inspection boundaries alone do not establish that; GLG's 2026-10-14 experience also raises token-use concerns, without a quantitative comparison.
 
-**OMP is an admitted sibling; its working-submarine benefit remains under observation.** entwurf 0.16.0 (2026-08-31) admitted OMP as the **fifth garden backend**: birth hook, an OMP-native MCP hand, an addressed-receive extension, and `entwurf_fresh_call` on all three public surfaces. It is live on this host with `entwurf-meta-omp` and `entwurf-receive-omp` under `~/.omp/agent/extensions/` plus a native `entwurf-bridge` entry in `~/.omp/agent/mcp.json` (measured on oracle, 2026-09-04).
+**Historical observation — OMP support was retired on 2026-11-29.** entwurf 0.16.0 (2026-08-31) admitted OMP as the **fifth garden backend**: birth hook, an OMP-native MCP hand, an addressed-receive extension, and `entwurf_fresh_call` on all three public surfaces. It was observed on Oracle with `entwurf-meta-omp` and `entwurf-receive-omp` under `~/.omp/agent/extensions/` plus a native `entwurf-bridge` entry in `~/.omp/agent/mcp.json` (measured on oracle, 2026-09-04).
 
 The two responsibility boundaries remain distinct:
 
 | | Owner | Standing |
 |---|---|---|
-| *Is omp addressable as one garden citizen?* | `entwurf` | **Yes** — one process = one garden id. In-process agents are not citizens and do not widen the contract. |
+| *Is omp addressable as one garden citizen?* | `entwurf` | **Historically, yes** — one process had one garden ID. Entwurf retains old records for reading, not for delivery or launch. |
 | *Does the working submarine reduce GLG's inspection hops?* | `agent-config` | **Not established** — GLG reports opaque, verbose delegation and token burden (2026-10-14, subjective); the D-axis is not a measured benefit. |
 
-This repo wires the OMP **task-agent catalog only**: `omp/agents/*.md` is linked by `./run.sh setup:links --profile full` into `~/.omp/agent/agents/`. OMP installation remains outside `run.sh` and `nixos-config`, and the shared skills SSOT is still not injected into `~/.omp`; the operational team stays reproducible without turning the measurement surface into a furnished copy. The provider seal, bridge ownership, operator boundary, and reproduce block live in [OMP.md](../OMP.md).
+This repo no longer ships or links its former OMP task-agent catalog. [OMP.md](../OMP.md) preserves the historical observations and setup notes; they are not current installation guidance.
 
 ### The third subject is one GLG is building
 

@@ -240,7 +240,7 @@ identity가 확인되지 않은 행은 **본문을 아예 읽지 않는다.** �
 `<id>`는 **garden id**(`20260807T081220-b0ae2b`), **6-hex 접미사**(`b0ae2b`), native
 session id, legacy full UUID, 또는 파일 경로다. garden id는 record를 통해 해석하고,
 나머지는 JSONL header `id`로 해석한다. transcript 문법은 backend마다 다르므로 record가
-`claude-code`라고 말하면 Claude 파서로 읽고, `omp`는 pi-shaped header라 pi 파서로 읽는다 —
+`claude-code`는 Claude 파서로, 지원이 종료된 `omp`의 기존 기록은 읽기 전용 호환으로 Pi 파서로 읽는다 —
 record가 없으면 파일 축의 기본값인 pi 문법으로 읽는다. garden id로 해석했다면 **그 record를 그대로 들고 간다**: 경로만 넘기면
 같은 파일을 두 record가 주장할 때 identity를 잃고 남의 문법으로 본문을 읽게 된다.
 
