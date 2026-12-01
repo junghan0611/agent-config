@@ -199,6 +199,28 @@ materialize_codex_config() {
   fi
 }
 
+# Seed Claude keybindings from the repository; keep machine-local edits out of Git.
+# Migrate legacy symlinks without losing the bindings currently in use.
+materialize_claude_keybindings() {
+  local source=$1 dest=$2 parent tmp input
+  parent=$(dirname "$dest")
+  if [ ! -L "$dest" ] && [ -e "$dest" ]; then
+    [ -f "$dest" ] || { fail "keybindings.json: expected a regular file at $dest"; return 1; }
+    log "keybindings.json: existing Claude bindings preserved"
+    return 0
+  fi
+  input=$source
+  [ ! -L "$dest" ] || input=$dest
+  mkdir -p "$parent" || return 1
+  tmp=$(mktemp "$parent/.keybindings.json.XXXXXX") || return 1
+  if ! cp -- "$input" "$tmp" || ! mv -T -- "$tmp" "$dest"; then
+    rm -f -- "$tmp"
+    fail "keybindings.json: could not materialize $dest"
+    return 1
+  fi
+  ok "keybindings.json: Claude bindings are now a regular file"
+}
+
 # Merge a JSON keyset fragment into a destination settings file WITHOUT owning
 # the whole file. Used where another writer co-owns the same file by a disjoint
 # keyset — entwurf meta-bridge (Claude settings.json) or the pi runtime
@@ -1319,7 +1341,7 @@ setup_links() {
     merge_settings "$SCRIPT_DIR/claude/settings.fragment.json" "$HOME/.claude/settings.json"
   fi
   ensure_link "$SCRIPT_DIR/claude/settings.local.json"  "$HOME/.claude/settings.local.json"
-  ensure_link "$SCRIPT_DIR/claude/keybindings.json"     "$HOME/.claude/keybindings.json"
+  materialize_claude_keybindings "$SCRIPT_DIR/claude/keybindings.json" "$HOME/.claude/keybindings.json" || return 1
   ensure_link "$SCRIPT_DIR/claude/hooks/session-info.sh" "$HOME/.claude/hooks/session-info.sh"
   # Notification hook (server settings only) — pings ntfy when an agent needs the
   # operator (permission / idle). Shared by all harnesses; topic per ~/.current-forge-profile.
