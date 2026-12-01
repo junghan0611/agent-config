@@ -7,6 +7,12 @@
 
 ## Unreleased
 
+## v2026.12.2 — Claude 키바인딩 분리와 모델 호출 기준 갱신
+
+* Claude Code 키바인딩은 리포 정본에서 로컬 일반 파일로 복사한다. 기존 심볼릭 링크는 내용을 보존해 전환하고, 이후 설치에서는 로컬 단축키를 덮어쓰지 않는다.
+* Opus·Sonnet의 기본 호출 경로를 네이티브 Claude Code로 바꾸고, AGY ACP 릴리즈 점검 모델을 Gemini 4 Hydrogen으로 교체했다.
+* `m365-web` 스킬의 CLI 버전과 세션 확인 절차를 갱신했다.
+
 ## v2026.11.29 — OMP 지원 종료와 OpenCode Go 사용량
 
 ### 지원 종료
