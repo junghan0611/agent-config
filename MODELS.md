@@ -1,7 +1,6 @@
-# Models — sibling launch roster (2026-11-29)
+# Models — sibling launch roster (2026-12-02)
 
-Default: `backend: pi`, thinking `medium`. GLG adjusts effort per session; do not raise it automatically.
-For a sibling request, resolve the model name below without asking again.
+For a sibling request, use the backend and selector in the table. Pi defaults to `medium` thinking; GLG may choose effort per session. Do not raise it automatically.
 
 ## Subscriptions
 
@@ -11,16 +10,16 @@ For a sibling request, resolve the model name below without asking again.
 
 | Name                 | Backend       | Model selector                 | Use                                                         |
 |----------------------|---------------|--------------------------------|-------------------------------------------------------------|
-| Opus                 | `pi`          | `entwurf/claude-opus-5-5`      | Claude work subscription via ACP                            |
-| Sonnet               | `pi`          | `entwurf/claude-sonnet-5-5`    | Claude work subscription via ACP                            |
+| Opus                 | `claude-code` | `opus`              | Native Claude Code on the work subscription                  |
+| Sonnet               | `claude-code` | `sonnet`            | Native Claude Code on the work subscription                  |
 | Fable                | `claude-code` | `fable`                       | Latest Fable in native Claude Code when requested           |
-| AGY Flash / Flash    | `pi`          | `entwurf/agy-gemini-3.8-flash` | Free AGY quota, primarily for ACP release smoke tests       |
+| AGY Hydrogen         | `pi`          | `entwurf/agy-gemini-4-hydrogen` | AGY quota, primarily for ACP release smoke tests              |
 | Terra / Terra (work) | `pi`          | `openai-codex/gpt-6.1-terra`   | Work subscription via Codex OAuth                           |
 | Sol                  | `pi`          | `openai-codex/gpt-6.2-sol`     | Work subscription via Codex OAuth                           |
 | Astra                | `pi`          | `openai-codex/gpt-6.2-astra`   | Work subscription via Codex OAuth                           |
 | Luna                 | `pi`          | `openai-codex/gpt-6-luna`      | Work subscription via Codex OAuth                           |
 
-- For Fable, use native `claude --model fable --effort medium` (`ccf`). For a fresh sibling, pass `backend: claude-code` and `model: fable`. Use the AGY Flash row for AGY ACP release smoke tests.
+- For Fable, use native `claude --model fable --effort medium` (`ccf`). For a fresh sibling, pass `backend: claude-code` and `model: fable`. Use the AGY Hydrogen row for AGY ACP release smoke tests.
 - For Pi ACP launches through `entwurf_fresh_call`, pass the exact catalog ID without a thinking suffix. Pi's `defaultThinkingLevel` is `medium`. A project override or GLG's explicit session choice takes precedence.
 
 ## OpenCode Go in Pi
