@@ -211,8 +211,9 @@ class SetupProfiles(unittest.TestCase):
         self.assertEqual(snapshot(self.home), before)
 
     def test_02_core_accepts_dangling_full_tier_tracked_links(self):
-        self.assertTrue({"forge", "sorge"}.issubset(self.symlink_names))
-        for name in ("forge", "sorge"):
+        self.assertTrue({"monova", "sorge"}.issubset(self.symlink_names))
+        self.assertNotIn("forge", self.tiers)
+        for name in ("monova", "sorge"):
             p = self.repo_copy / "skills" / name
             self.assertEqual(self.tiers[name], "full")
             self.assertTrue(p.is_symlink())
@@ -229,6 +230,11 @@ class SetupProfiles(unittest.TestCase):
         self.assert_links(self.selected())
 
     def test_03_profile_selection_and_06_idempotency(self):
+        # Core/work must exclude Monova even on a machine with a provisioned target.
+        monova = self.repo_copy / ".local-skills/monova"
+        monova.mkdir(parents=True)
+        (monova / "SKILL.md").write_text("# Synthetic Monova\n")
+        self.assertTrue((self.repo_copy / "skills/monova/SKILL.md").is_file())
         cases = [("setup", (), "core", ()), ("setup", ("--profile", "core"), "core", ()),
                  ("setup:links", ("--profile", "work"), "work", ()),
                  ("setup", ("--with", "net,memory"), "core", ("net", "memory")),

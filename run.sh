@@ -512,20 +512,13 @@ declare -A PACKAGE_REPOS=(
 # Repos that OWN a skill this repo merely CONNECTS to.
 # skills/<name> is a RELATIVE symlink into the owning repo's .claude/skills/<name>,
 # so the SKILL.md exists exactly once and editing it there reaches every harness
-# at once. agent-config keeps no copy and nothing to re-sync — `forge` used to be
-# the counter-example, documented as a thin pointer while 361 lines actually lived
-# here, so nobody could tell which side was true; it became a real link on
-# 2026-09-04. Clone them so the link is not dangling.
+# at once. Clone only public owners here; private skill targets are operator-managed.
 declare -A LINKED_SKILL_REPOS=(
   [sorge]="https://github.com/junghan0611/sorge.git"
-  [sorge-config]="https://github.com/junghan0611/sorge-config.git"
 )
 
-# Repo name → skill name, only where they differ. `sorge` names both its repo and
-# its skill; `sorge-config` owns a skill called `forge`, so the link to verify is
-# skills/forge, not skills/sorge-config.
+# Repo name → skill name, only where they differ.
 declare -A LINKED_SKILL_NAMES=(
-  [sorge-config]="forge"
 )
 
 # is_server_device drives device-specific settings/hooks selection only.
@@ -1839,8 +1832,8 @@ validate_skill_tiers() {
       fail "skill-tiers.tsv:$n: $name listed twice"; bad=1; continue
     fi
     seen[$name]=1
-    # full-tier skills may be links into sibling repos that only `--profile full` clones
-    # (sorge, forge), so a fresh checkout legitimately has them dangling.
+    # Full-tier links can point into sibling repos or operator-managed private targets.
+    # A fresh checkout can legitimately have dangling full-tier links.
     # Only a symlink may dangle, and only in the full tier.
     if [ ! -f "$SKILLS_DIR/$name/SKILL.md" ] && { [ "$tier" != "full" ] || [ ! -L "$SKILLS_DIR/$name" ]; }; then
       fail "skill-tiers.tsv:$n: skills/$name/SKILL.md is missing"; bad=1
