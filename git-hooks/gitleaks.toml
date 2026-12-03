@@ -50,6 +50,16 @@ regexes = [
   '''^session-key-CqAyZeVk[.]mjs", "170317b6f76d44a271d5a0fbc411b27ddcbb8ab493838c2120a9e8bd697bd735"$''',
 ]
 
+# A generated API provenance field and its fixture assertion carry a Git SHA-1.
+# Match only the two rendered fields, not the entire line or the SHA by itself.
+[[rules.allowlists]]
+description = "API revision Git SHA-1 in provenance JSON and fixture assertions"
+regexTarget = "match"
+regexes = [
+  '''^api_rev": "[0-9a-f]{40}"$''',
+  '''^r[.]api_rev,'[0-9a-f]{40}'$''',
+]
+
 # ============================================================
 # AI / LLM API Keys
 # ============================================================

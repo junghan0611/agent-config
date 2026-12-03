@@ -58,6 +58,18 @@ def main():
 				("checksum-same-file-token", pin + secret + "\n", True),
 			]:
 				cases.append((name + "-" + asset + "-" + str(len(cases)), "safe\n", content, blocked, False, path))
+	revision = digest[:40]
+	provenance = '  "api_rev": "' + revision + '",\n'
+	assertion = "assert.equal(r.api_rev,'" + revision + "');assert.deepEqual(r.warnings,[]);\n"
+	key_assignment = 'api_key="' + revision + '"\n'
+	for name, content, blocked in [
+		("git-revision-provenance", provenance, False),
+		("git-revision-assertion", assertion, False),
+		("git-revision-as-key", key_assignment, True),
+		("git-revision-with-nearby-key", assertion.rstrip() + " " + key_assignment, True),
+		("git-revision-wrong-length", provenance.replace(revision, digest), True),
+	]:
+		cases.append((name, "safe\n", content, blocked, False, "ledger.txt"))
 	checks = 0
 	with tempfile.TemporaryDirectory(prefix="hook-added-secrets-") as temp:
 		for name, before, after, blocked, allowlisted, path in cases:
