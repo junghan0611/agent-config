@@ -43,11 +43,12 @@ regexes = [
 id = "generic-api-key"
 
 [[rules.allowlists]]
-description = "Verified OpenClaw session-key artifact checksum pins"
+description = "Verified artifact checksum pins and optional repository-local API revision pin"
 regexTarget = "match"
 regexes = [
   '''^session-key-CSDERtm3[.]mjs", "ce1d2ed04cd22cfedaf92acefb59e32c9c522e5b75c6907fccf9f9d80df67299"$''',
   '''^session-key-CqAyZeVk[.]mjs", "170317b6f76d44a271d5a0fbc411b27ddcbb8ab493838c2120a9e8bd697bd735"$''',
+  # LOCAL_API_REV_PIN
 ]
 
 # A generated API provenance field and its fixture assertion carry a Git SHA-1.

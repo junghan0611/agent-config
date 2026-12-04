@@ -116,6 +116,8 @@ renames the chunk adds one more verified pair here, with its test row. Other dig
 or elsewhere in the same file remain subject to scanning. `.git-hooks-allow`
 cannot resolve this kind of gitleaks finding.
 
+For a verified private compiler revision reported as `generic-api-key` on `API_REV = '<sha>'`, first confirm the exact value against the source repository's commit. Then, in the consumer checkout, set `git config --local agent-config.apiRevisionPin <verified-lowercase-sha1>`. The hook reads one pin from that clone only and exempts only the exact single-quoted assignment match; another SHA, a credential field or an adjacent finding still blocks. An invalid or multi-valued setting does not grant an exception. Do not add the private revision to the tracked TOML. Remove the local entry with `git config --local --unset agent-config.apiRevisionPin` when it is no longer needed.
+
 `test-added-secrets.py` covers the exact pin and those negative controls through
 both staged and push-range scans, at both patch paths used by nixos-config and
 openclaw-config. The regressions are offline; they do not fetch the public asset.

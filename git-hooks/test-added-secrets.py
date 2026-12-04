@@ -70,12 +70,26 @@ def main():
 		("git-revision-wrong-length", provenance.replace(revision, digest), True),
 	]:
 		cases.append((name, "safe\n", content, blocked, False, "ledger.txt"))
+	local_pin = "API_REV = '" + revision + "'\n"
+	for name, content, blocked in [
+		("local-pin-exact", local_pin, False),
+		("local-pin-unconfigured", local_pin, True),
+		("local-pin-duplicate-config", local_pin, True),
+		("local-pin-other-sha", local_pin.replace(revision, digest[1:41]), True),
+		("local-pin-as-key", key_assignment, True),
+		("local-pin-adjacent-key", local_pin.rstrip() + "; " + key_assignment, True),
+	]:
+		cases.append((name, "safe\n", content, blocked, False, "ledger.txt"))
 	checks = 0
 	with tempfile.TemporaryDirectory(prefix="hook-added-secrets-") as temp:
 		for name, before, after, blocked, allowlisted, path in cases:
 			repo = Path(temp) / name
 			repo.mkdir()
 			git(repo, "init", "-q")
+			if name.startswith("local-pin-") and name != "local-pin-unconfigured":
+				git(repo, "config", "--local", "agent-config.apiRevisionPin", revision)
+				if name == "local-pin-duplicate-config":
+					git(repo, "config", "--local", "--add", "agent-config.apiRevisionPin", revision)
 			file = repo / path
 			file.parent.mkdir(parents=True, exist_ok=True)
 			file.write_text(before)

@@ -237,8 +237,20 @@ scan_secrets_gitleaks() {
   fi
   [ ! -s "$diff_file" ] && return 0
 
-  local cfg_arg=""
-  [ -f "$GITLEAKS_CONFIG" ] && cfg_arg="--config=$GITLEAKS_CONFIG"
+  local cfg="$GITLEAKS_CONFIG" pin template marker='  # LOCAL_API_REV_PIN' replacement
+  local -a cfg_args=()
+  pin=$(git config --local --get-all agent-config.apiRevisionPin 2>/dev/null) || pin=""
+  # One exact SHA, one match shape. Ignore malformed/multiple settings rather
+  # than interpolating them or weakening the baseline scan.
+  if [[ "$pin" =~ ^[0-9a-f]{40}$ ]] && [ -f "$cfg" ]; then
+    template=$(<"$cfg")
+    if [[ "$template" == *"$marker"* ]]; then
+      printf -v replacement '  "^API_REV = '\''%s'\''$",' "$pin"
+      cfg="$diff_file.gitleaks.toml"
+      (umask 077; printf '%s\n' "${template/"$marker"/"$replacement"}" > "$cfg") || return 1
+    fi
+  fi
+  [ -f "$cfg" ] && cfg_args=("--config=$cfg")
 
   # Scan added content, not raw diff metadata or grandfathered removed/context lines.
   # NOTE: gitleaks 8.x removed `detect --source=-`; that form silently scans
@@ -246,7 +258,7 @@ scan_secrets_gitleaks() {
   # which left the secret net dead. The `stdin` subcommand is the correct
   # pipe interface. Exits 1 on findings, 0 on clean.
   if gitleaks stdin --no-banner --report-format=json --report-path="$diff_file.gitleaks.json" \
-       $cfg_arg < <(secret_added_content <"$diff_file") >/dev/null 2>&1; then
+       "${cfg_args[@]}" < <(secret_added_content <"$diff_file") >/dev/null 2>&1; then
     return 0  # no findings
   else
     return 1  # findings
@@ -268,7 +280,7 @@ scan_secrets_fallback() {
 
 DIFF_FILE=$(mktemp)
 ADDED_FILE=$(mktemp)
-trap 'rm -f "$DIFF_FILE" "$ADDED_FILE" "$DIFF_FILE.gitleaks.json"' EXIT
+trap 'rm -f "$DIFF_FILE" "$ADDED_FILE" "$DIFF_FILE.gitleaks.json" "$DIFF_FILE.gitleaks.toml"' EXIT
 
 emit_diff "$@" > "$DIFF_FILE"
 if [ ! -s "$DIFF_FILE" ]; then
@@ -280,7 +292,7 @@ parse_added_lines < "$DIFF_FILE" > "$ADDED_FILE"
 violations=0
 
 # --- Identity terms (strict only) ---
-TERM_HITS=$(mktemp); trap 'rm -f "$DIFF_FILE" "$ADDED_FILE" "$TERM_HITS" "$DIFF_FILE.gitleaks.json"' EXIT
+TERM_HITS=$(mktemp); trap 'rm -f "$DIFF_FILE" "$ADDED_FILE" "$TERM_HITS" "$DIFF_FILE.gitleaks.json" "$DIFF_FILE.gitleaks.toml"' EXIT
 if ! scan_terms "$ADDED_FILE" > "$TERM_HITS"; then
   violations=1
   echo "" >&2
