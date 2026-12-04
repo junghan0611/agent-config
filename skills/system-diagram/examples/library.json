@@ -1,0 +1,21 @@
+{
+  "question": "동네 도서 나눔은 어디에서 이어지고, 무엇을 확인해야 하나?",
+  "nodes": [
+    {"id": "neighbor", "title": "이용자", "role": "actor"},
+    {"id": "desk", "title": "나눔 접수", "role": "actor", "mine": true,
+      "detail": ["토요일 오전 · 반납 목록 정리"], "unknown": ["휴관일 대체 담당"]},
+    {"id": "shelf", "title": "공용 책장", "core": true,
+      "detail": ["기증과 대여가 만나는 지점"]},
+    {"id": "ledger", "title": "대여 기록", "role": "data", "mine": true, "core": true,
+      "detail": ["책 번호와 반납 예정일"], "unknown": ["기록 보존 기간"]},
+    {"id": "notice", "title": "반납 알림", "detail": ["도입 검토 중"]}
+  ],
+  "edges": [
+    {"from": "neighbor", "to": "desk", "status": "observed", "label": "책 반납", "basis": "[1] 토요일 시범 운영"},
+    {"from": "desk", "to": "shelf", "status": "documented", "label": "반납 책 재배치", "basis": "[2] 운영 안내 v1"},
+    {"from": "desk", "to": "ledger", "status": "documented", "label": "반납일 기록", "basis": "[2] 운영 안내 v1"},
+    {"from": "ledger", "to": "notice", "status": "proposed", "label": "예정일만 전달"},
+    {"from": "notice", "to": "neighbor", "status": "unknown", "label": "알림 채널과 수신 동의"}
+  ],
+  "notes": ["합성 예제 · 출처 번호는 실제 그림에서 파일·날짜·리비전과 연결한다."]
+}

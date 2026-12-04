@@ -18,6 +18,7 @@ improve-agent	core
 next-handoff	core
 session-recap	core
 subtract	core
+system-diagram	core
 tmux	core
 
 command-recall	core
