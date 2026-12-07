@@ -4,11 +4,12 @@
 
 - [x] Cyborg 단일 세션 아카이브와 로컬 BGE-M3 세션·가든 읽기 검수 완료.
 - [x] Oracle 격리본 수신 해시·양축 DB-only 검증·외부 호출 없는 최근 조회 확인.
-- [ ] **Oracle 실제 질의와 읽기 전환** ← CURRENT: 공개 질의와 호환 근거를 사람이 확인한 뒤에만 Andenken 질의 전용 경로를 격리 검수하고, 통과 후 기본 경로를 확인한다.
+- [x] Andenken·agent-config `v2026.12.7` 공개. 관측된 OpenRouter 모델 표기 수정은 Andenken `8a0b5bc`로 푸시(추가 태그 없음).
+- [ ] **Oracle 실제 hosted 검색과 기본 경로 전환** ← CURRENT: GLG가 다음 텀에 다시 요청할 때까지 보류.
 - [ ] 검색 품질 평가 ← PAUSED: 운영 동선 검수와 분리.
 
-- Current: 로컬 갱신·DB-only 전달/조회는 검증됐고, Oracle의 hosted 질의와 기본 전환은 아직 검증 전이다.
-- Next: [memory-sync](skills/memory-sync/SKILL.md)와 Andenken `v2026.12.7`의 `probes/hosted-query/README.md`를 따른다. 원문 복제·OpenClaw·유료 재임베딩은 제외. 사람 attestation과 승인된 공개 질의 없이 hosted 배포 성공을 주장하지 않는다.
+- Current: Cyborg 기본 검색과 Oracle 격리 DB-only 최근 조회는 확인됐다. Oracle은 교체된 키로 같은 공개 문장의 직접 API 호출 1회에 성공했으나, 이전 요청과 응답 모델 ID가 달라 제공자 고정·호환성·실제 검색은 미검증이다.
+- Next: 요청이 오면 [memory-sync](skills/memory-sync/SKILL.md)와 Andenken `probes/hosted-query/README.md`에서 재개. 실제 제공자 확인과 동일 조건 비교, 사람 attestation, 승인된 공개 질의의 정식 CLI 검수 순서. 추가 호출, 전환, 원문 복제·OpenClaw·유료 재임베딩은 지금 하지 않는다.
 
 ## 이력 — Cyborg 정본 이관 (2026-11-25, 현행 지시 아님)
 
