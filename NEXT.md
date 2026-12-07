@@ -1,6 +1,16 @@
 # NEXT — agent-config
 
-## RAIL — Cyborg 정본 이관 (2026-11-25)
+# RAIL — 현재 좌표
+
+- [x] Cyborg 단일 세션 아카이브와 로컬 BGE-M3 세션·가든 읽기 검수 완료.
+- [x] Oracle 격리본 수신 해시·양축 DB-only 검증·외부 호출 없는 최근 조회 확인.
+- [ ] **Oracle 실제 질의와 읽기 전환** ← CURRENT: 공개 질의와 호환 근거를 사람이 확인한 뒤에만 Andenken 질의 전용 경로를 격리 검수하고, 통과 후 기본 경로를 확인한다.
+- [ ] 검색 품질 평가 ← PAUSED: 운영 동선 검수와 분리.
+
+- Current: 로컬 갱신·DB-only 전달/조회는 검증됐고, Oracle의 hosted 질의와 기본 전환은 아직 검증 전이다.
+- Next: [memory-sync](skills/memory-sync/SKILL.md)와 Andenken `v2026.12.7`의 `probes/hosted-query/README.md`를 따른다. 원문 복제·OpenClaw·유료 재임베딩은 제외. 사람 attestation과 승인된 공개 질의 없이 hosted 배포 성공을 주장하지 않는다.
+
+## 이력 — Cyborg 정본 이관 (2026-11-25, 현행 지시 아님)
 
 1. **데이터 배치 완료:** 업무/COS, `repos/gh`(`memex-kb` 포함), `sync`/Org 체크섬 확인. `~/nixos-config` 링크·Home Manager tmux 확인. Syncthing 등록은 GLG 몫. 프로젝트별 비밀 설정과 USB에만 있는 자료는 아직 미대조.
 2. **개발 환경 마감:** Pi·Claude·Codex 설치, Entwurf **소비자판** 0.62.0/core PASS. 새 Cyborg 세션만 시작. 로그인 및 Codex 최초 훅 승인 GLG 몫. full의 `lifetract` 자정 의존 2건 및 UTC 날짜 기대값 2건을 Cyborg의 `~/repos/gh/lifetract/lifetract/` 작업 트리에서 수정, `CGO_ENABLED=0 go test -count=1 ./...` KST·UTC·LA 통과. lifetract `75fad0e`를 개인 SSH `git@github.com`으로 main에 push 및 agenda 도장 완료, Cyborg `./run.sh setup --profile full` PASS (작업 #126, exit 0, 바이너리 6/6, lifetract static 정상); `browser-tools` 의존성 설치 및 합성 5건 통과(실브라우저 미검증), `gog` PATH 확인, 인증 미검증. 시스템 switch 미실행.
@@ -19,7 +29,7 @@
 
 ---
 
-# RAIL — 현재 좌표
+# 이전 작업 좌표 — OpenClaw·검색 품질 (현행 지시 아님)
 
 - [ ] **1. OpenClaw 생산 지연의 실효 정책 확인** ← 별도 레인: 확대검수 원문 `EXPANDED-RESULT.md` 인수·DM1181 완료. 11/17 10:04/10:35 readonly 관측에서 bbot/mini 새파일이 색인에 없고 revision 변화0; 원인·실제 eligibility/mount 일치는U. GLG 요청으로 Oracle6f가 nixos-config 측 정책/trigger/hotfix를 검토하도록 ddb597 요청(운영 수선 승인 아님).
 - [x] **2. 최소 API-0 관측** — 정상readonly집계2회·기존자료대조완료. SQLite read-mark부작용가능성명시. copy실험의원본hash불변은관측했으나kernel격리계약은미달이다. 최적화/토크나이저결과를적격production근거나보장으로승격하지않는다.
