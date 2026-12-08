@@ -80,6 +80,22 @@ def main():
 		("local-pin-adjacent-key", local_pin.rstrip() + "; " + key_assignment, True),
 	]:
 		cases.append((name, "safe\n", content, blocked, False, "ledger.txt"))
+	symbol = 'CMD_ALFA_BRAVO_CHARLIE_DELTA_29Z'
+	symbol_line = '  "key": "' + symbol + '",\n'
+	for name, content, blocked, path in [
+		("symbol-exact", symbol_line, False, "snapshot.json"),
+		("symbol-unconfigured", symbol_line, True, "snapshot.json"),
+		("symbol-other-path", symbol_line, True, "other.json"),
+		("symbol-other-value", symbol_line.replace('29Z', '31P'), True, "snapshot.json"),
+		("symbol-actual-key", symbol_line + key_assignment, True, "snapshot.json"),
+		("symbol-same-line-key", symbol_line.rstrip() + ' ' + key_assignment, True, "snapshot.json"),
+		("symbol-layout-one", symbol_line, False, "projects/alpha/snapshot/project.json"),
+		("symbol-layout-two", symbol_line, False, "projects/beta/snapshot/project.json"),
+		("symbol-layout-wrong-file", symbol_line, True, "projects/beta/snapshot/other.json"),
+		("symbol-layout-deeper", symbol_line, True, "projects/beta/extra/snapshot/project.json"),
+		("symbol-layout-credentials", symbol_line + key_assignment, True, "projects/beta/snapshot/project.json"),
+	]:
+		cases.append((name, "safe\n", content, blocked, False, path))
 	checks = 0
 	with tempfile.TemporaryDirectory(prefix="hook-added-secrets-") as temp:
 		for name, before, after, blocked, allowlisted, path in cases:
@@ -90,6 +106,10 @@ def main():
 				git(repo, "config", "--local", "agent-config.apiRevisionPin", revision)
 				if name == "local-pin-duplicate-config":
 					git(repo, "config", "--local", "--add", "agent-config.apiRevisionPin", revision)
+			if name.startswith("symbol-") and name != "symbol-unconfigured":
+				layout = "projects/*/snapshot/project.json" if name.startswith("symbol-layout-") else "snapshot.json"
+				git(repo, "config", "--local", "agent-config.snapshotSymbolPath", layout)
+				git(repo, "config", "--local", "--add", "agent-config.snapshotSymbol", symbol)
 			file = repo / path
 			file.parent.mkdir(parents=True, exist_ok=True)
 			file.write_text(before)

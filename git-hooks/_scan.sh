@@ -256,13 +256,20 @@ scan_secrets_gitleaks() {
   # NOTE: gitleaks 8.x removed `detect --source=-`; that form silently scans
   # 0 bytes (treats "-" as a missing file path) and always reports clean,
   # which left the secret net dead. The `stdin` subcommand is the correct
-  # pipe interface. Exits 1 on findings, 0 on clean.
-  if gitleaks stdin --no-banner --report-format=json --report-path="$diff_file.gitleaks.json" \
-       "${cfg_args[@]}" < <(secret_added_content <"$diff_file") >/dev/null 2>&1; then
-    return 0  # no findings
-  else
-    return 1  # findings
+  # pipe interface. Give findings a distinct exit code so a scanner error
+  # can never be cleared by the repository-local filter.
+  local rc=0 snapshot symbols
+  gitleaks stdin --no-banner --exit-code=42 --report-format=json --report-path="$diff_file.gitleaks.json" \
+       "${cfg_args[@]}" < <(secret_added_content <"$diff_file") >/dev/null 2>&1 || rc=$?
+  [ "$rc" -ne 0 ] || return 0
+  if [ "$rc" -eq 42 ] && command -v python3 >/dev/null 2>&1; then
+    snapshot=$(git config --local --get-all agent-config.snapshotSymbolPath 2>/dev/null) || snapshot=""
+    symbols=$(git config --local --get-all agent-config.snapshotSymbol 2>/dev/null) || symbols=""
+    if [ -n "$snapshot" ] && [ -n "$symbols" ]; then
+      python3 -I "$HOOK_DIR/filter-symbol-findings.py" "$diff_file" "$diff_file.gitleaks.json" "$snapshot" "$symbols" && return 0
+    fi
   fi
+  return 1
 }
 
 # --- Fallback secret scan (when gitleaks missing) — bare-minimum patterns ---

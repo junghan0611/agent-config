@@ -122,6 +122,10 @@ For a verified private compiler revision reported as `generic-api-key` on `API_R
 both staged and push-range scans, at both patch paths used by nixos-config and
 openclaw-config. The regressions are offline; they do not fetch the public asset.
 
+### Exact, repository-local snapshot symbols
+
+For a confirmed `generic-api-key` false positive in a generated JSON snapshot, an operator may set one `agent-config.snapshotSymbolPath` to the exact repository-relative JSON path (or the single supported layout literal, `'projects/*/snapshot/project.json'`) and add each reviewed `agent-config.snapshotSymbol` with `git config --local --add`. Only `CMD_` and `RSP_` uppercase symbols in a standalone JSON `"key": "…"` field qualify. The filter checks the original diff path and the scanner's exact match; it does not bypass the scanner or allowlist a file. Other values, other paths, adjacent findings and all other rules still block. Keep private paths and values in local Git config, not in tracked files. Both staged and push-range scans use this check. With no Python, invalid settings or a scanner failure, no exception applies.
+
 ## What gets scanned
 
 Only **added lines** in the diff (lines starting with `+` excluding
