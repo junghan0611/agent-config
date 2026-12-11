@@ -1,5 +1,6 @@
 {
   "global": {
+    "ctrl-b": "mod.open:tmux-prefix",
 
     "alt-h": "pane.go:left",
     "alt-j": "pane.go:down",
@@ -30,13 +31,17 @@
     "ctrl-pagedown": "space.next",
     "ctrl-pageup": "space.prev",
 
-    "ctrl-shift-pagedown": "agent.prev",
-    "ctrl-shift-pageup": "agent.next",
+    "ctrl-shift-pageup": "agent.prev",
+    "ctrl-shift-pagedown": "agent.next",
     "alt-down": "agent.next",
     "alt-up": "agent.prev",
 
     "ctrl-tab": "tab.next",
     "ctrl-shift-tab": "tab.prev",
+    "alt-tab": "tab.next",
+    "alt-shift-tab": "tab.prev",
+    "alt-pageup": "tab.prev",
+    "alt-pagedown": "tab.next",
 
     "ctrl-+": "app.zoom_in",
     "ctrl--": "app.zoom_out",
@@ -57,6 +62,7 @@
     "shift-f2": "space.rename"
   },
   "terminal": {
+    "ctrl-b": "mod.open:tmux-prefix",
     "alt-/": "terminal.search",
     "ctrl-backspace": "send:\u0017",
     "ctrl-left": "send:\u001bb",
@@ -67,5 +73,8 @@
     "ctrl-v": "terminal.paste_image",
     "ctrl-insert": "terminal.copy",
     "shift-insert": "terminal.paste"
+  },
+  "mod:tmux-prefix": {
+    "ctrl-b": "tmux-prefix.send-prefix"
   }
 }

@@ -1,10 +1,12 @@
 # Herdr App — shared key bindings
 
-`keys.json` is the prefix-free baseline. Herdr reads strict JSON; keep disabled bindings and notes here, not in the JSON. This is a copy-in/copy-out workflow, not a symlink or automatic sync.
+`keys.json` is the current shared key snapshot. Herdr reads strict JSON; keep disabled bindings and notes here, not in the JSON. Setup copies the settings rather than symlinking them, and enables the shared Ctrl+B bindings only with `--prefix`.
 
 ## How we use it
 
-Use **Herdr App to move between machines**. Usually open one Herdr tab per machine and attach to tmux inside it. Let **tmux own the actual session, windows, panes and prefix keys**: the same workflow remains usable over SSH or in another terminal without Herdr App. Leave the Herdr prefix off. The direct Herdr pane controls are still available for the occasional split outside tmux: `Alt+h/j/k/l` to focus, `Alt+Shift+h/j/k/l` to swap, `Ctrl+Shift+O/E` to split right/down, `Ctrl+Shift+X` to close and `Ctrl+Shift+Z` to zoom. These act on Herdr panes, not tmux panes.
+Use **Herdr App as a dashboard across machines**. Keep the coordinator in a native Herdr tab and let Herdr notify you when its turn ends. Use a separate tab with tmux for siblings doing the work. No Herdr turn notifications from those tmux siblings is intentional: they report to the coordinator by Entwurf garden ID, can DM when needed, and remain available for direct conversation by attaching to their sessions. tmux still owns its sessions, windows, panes and `Alt+C` prefix, so the workflow also works over SSH without Herdr App.
+
+For Herdr itself, `Ctrl+PageUp/PageDown` moves between spaces, `Ctrl+Shift+PageUp/PageDown` between agents, and `Alt+PageUp/PageDown` between tabs. `Alt+Tab` / `Alt+Shift+Tab` are also bound to next/previous tab when the window manager lets them through. The direct pane controls (`Alt+h/j/k/l`, `Alt+Shift+h/j/k/l`, `Ctrl+Shift+O/E/X/Z`) act on Herdr panes, not tmux panes.
 
 ## Install and copy
 

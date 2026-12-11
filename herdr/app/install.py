@@ -37,15 +37,26 @@ def install(home, prefix):
 	keys = json.loads(content)
 	if not isinstance(keys, dict) or any(not isinstance(v, dict) for v in keys.values()):
 		raise ValueError('Shared keys.json does not contain key sections')
-	if prefix:
-		snippet = json.loads((EXAMPLE / 'keys.json').read_bytes())
-		for section, bindings in snippet.items():
-			target = keys.setdefault(section, {})
-			for key, action in bindings.items():
-				if key in target and target[key] != action:
-					raise ValueError(f'Conflicting shared key: {section}/{key}')
+	snippet = json.loads((EXAMPLE / 'keys.json').read_bytes())
+	changed = False
+	for section, bindings in snippet.items():
+		target = keys.setdefault(section, {}) if prefix else keys.get(section)
+		if target is None:
+			continue
+		for key, action in bindings.items():
+			if prefix and key not in target:
 				target[key] = action
+				changed = True
+			elif prefix and target[key] != action:
+				raise ValueError(f'Conflicting shared key: {section}/{key}')
+			elif not prefix and target.get(key) == action:
+				del target[key]
+				changed = True
+		if not prefix and changed and not target and section == f'mod:{MOD}':
+			del keys[section]
+	if changed:
 		content = (json.dumps(keys, ensure_ascii=False, indent=2) + '\n').encode()
+	if prefix:
 		mods = home / 'mods'
 		destination = mods / MOD
 		assets = {name: (EXAMPLE / 'mods' / MOD / name).read_bytes() for name in MOD_FILES}

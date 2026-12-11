@@ -25,7 +25,13 @@ class HerdrSetupTest(unittest.TestCase):
 
 	def test_baseline_copy_and_unchanged_reinstall(self):
 		self.setup()
-		self.assertEqual(self.keys.read_bytes(), (ROOT / 'herdr/app/keys.json').read_bytes())
+		base = json.loads(self.keys.read_bytes())
+		shared = json.loads((ROOT / 'herdr/app/keys.json').read_bytes())
+		self.assertNotIn('ctrl-b', base['global'])
+		self.assertNotIn('ctrl-b', base['terminal'])
+		self.assertNotIn('mod:tmux-prefix', base)
+		self.assertEqual(base['global'].get('alt-pagedown'), shared['global'].get('alt-pagedown'))
+		self.assertEqual(base['terminal']['ctrl-shift-v'], shared['terminal']['ctrl-shift-v'])
 		self.assertFalse(self.keys.is_symlink())
 		self.assertFalse(self.mod.exists())
 		self.setup()
