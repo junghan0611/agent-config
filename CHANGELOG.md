@@ -7,6 +7,12 @@
 
 ## Unreleased
 
+## v2026.12.11 — Herdr App 키 설정과 선택형 tmux prefix
+
+- Herdr App의 공통 키 설정을 `herdr/app/`으로 모았다. `./run.sh setup:herdr-app`은 기존 키를 백업하고 prefix 없는 설정을 복사한다. `--prefix`를 붙이면 제공된 `Ctrl+B` 모드를 추가하며, tmux의 `Alt+C`는 그대로 쓴다. 모드 원본과 라이선스만 재사용하고 생성된 에디터 파일은 배포하지 않는다.
+- Herdr App을 머신 전환에, tmux를 실제 세션·창·분할에 쓰는 구성을 문서화했다. NixOS 앱 설치·실행과 설정 복사를 분리했고, 기존 Herdr TUI 설정 스냅샷은 `herdr/tui/`로 옮겼다.
+- 생성된 JSON 스냅샷에서 검증된 심볼만 클론 로컬의 경로·값 조합으로 예외 처리한다. 다른 값, 파일, 실제 자격증명은 계속 검사한다.
+
 ## v2026.12.7 — Cyborg 기억 갱신과 DB-only 배포
 
 - `memory-sync`를 Cyborg의 로컬 BGE-M3 갱신 절차로 다시 잡았다. 단일 세션 아카이브에서 최근 90일을 계획하고, 전체 가든과 별도 색인한 뒤 실제 검색을 검사한다. OpenClaw·유료 재임베딩·자동 warm은 이 루틴에 넣지 않았다.
