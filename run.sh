@@ -2025,6 +2025,8 @@ Usage: ./run.sh <command> [args]
   setup:git-hooks             글로벌 git 안전망 설치 (core.hooksPath)
                               → 공개 repo에 민감 단어/시크릿 commit/push 차단
                               → 정식 경로는 nixos-config rebuild. 이건 즉시 활성화용
+  setup:herdr-app [--prefix]  Herdr App 키를 복사(백업 포함), 선택적으로 Ctrl+B mod 설치
+                              → 앱 자체 설치와 tmux 설정은 건드리지 않는다
   setup:hermes                Hermes Agent 설치 (setup에 포함 안 됨 — 명시 호출)
                               → 태그 고정(HERMES_TAG), .#minimal + anthropic만
                               → Claude/GPT/Solar 되고 messaging·voice는 클로저에 없음
@@ -2154,6 +2156,8 @@ case "${1:-help}" in
     retired_pi_packages_rc ;;
   setup:git-hooks|setup:hooks)
     setup_git_hooks ;;
+  setup:herdr-app)
+    shift; python3 "$SCRIPT_DIR/herdr/app/install.py" "$@" ;;
   setup:hermes)
     setup_hermes ;;
   update)

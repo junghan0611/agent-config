@@ -59,6 +59,8 @@ Former README sections keep their anchor names here, so an old `README.md#…` l
 
 Root `NAME.md` bench files ([OMP.md](OMP.md), [PI-DURABLE.md](PI-DURABLE.md), [HERDR.md](HERDR.md), …), [MODELS.md](MODELS.md) and [pi-durable/README.md](pi-durable/README.md) stay where they are.
 
+[Herdr App key bindings](herdr/app/README.md) are an explicit copy-in setup: `./run.sh setup:herdr-app` installs the prefix-free baseline, and `--prefix` opts in to the vendored Ctrl+B mod. App installation and tmux settings are separate.
+
 ## What's Here
 
 ### Harnesses

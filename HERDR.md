@@ -275,7 +275,7 @@ setup 타깃이 격리를 주지도 못한다.
 
 ## [2026-09-15] 상태바 설정은 저장하되 설치면은 열지 않는다
 
-`~/.config/herdr/config.toml`의 현행 UI 설정을 `herdr/config.toml`에 **regular-file
+`~/.config/herdr/config.toml`의 현행 UI 설정을 `herdr/tui/config.toml`에 **regular-file
 snapshot**으로 보관했다 (`[측정]` Python `tomllib` 구조 비교: live와 동등). 이 파일은
 심볼릭 링크도 `run.sh` 설치 대상도 아니다. Herdr Settings UI와 실제 config가 계속
 `~/.config/herdr/config.toml`을 소유한다. 다음에 그 live 설정을 바꾸면 검토한 뒤 snapshot을
