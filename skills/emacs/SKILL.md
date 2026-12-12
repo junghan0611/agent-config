@@ -60,6 +60,7 @@ Org socket setting, restart/deploy automatically, or probe private notes to test
 | | ID, TITLE, TAG, BODY, AFTER-HEADING | `ec '(agent-denote-add-heading "ID" "Title" "LLMLOG" "body" "보고")'` |
 | `agent-denote-add-link` | ID, TARGET-ID, DESC | `ec '(agent-denote-add-link "ID1" "ID2" "desc")'` ⚠️ all 3 args required (see Gotchas) |
 | `agent-denote-set-front-matter` | ID, &rest PLIST | `ec '(agent-denote-set-front-matter "ID" :title "새 제목" :filetags (quote ("meta" "reasoning")) :rename t)'` |
+| `agent-denote-set-signature` | ID, SIGNATURE string | `ec '(agent-denote-set-signature "ID" "1j2a")'` — set/change; `""` removes. |
 | `agent-denote-search` | QUERY, ?TYPE(title/tag/fulltext) | `ec '(agent-denote-search "term" (quote tag))'` |
 | `agent-denote-keywords` | — | `ec '(agent-denote-keywords)'` → all tags list |
 | `agent-denote-rename-by-front-matter` | FILE | `ec '(agent-denote-rename-by-front-matter "/path")'` |
@@ -95,7 +96,7 @@ add-heading: 3rd arg is TAG if UPPERCASE (e.g. "LLMLOG"), BODY otherwise. ⚠️
 
 set-front-matter: touches only front matter / pre-heading region.
 - Supported FM keys: `:title`, `:filetags`, `:description`, `:reference`, `:date`, `:hugo_lastmod`. Missing keys are created, existing keys replaced. Unknown FM lines preserved.
-- Control key: `:rename t` → FM 갱신 후 denote 규칙대로 파일명까지 재생성. 분리 호출 불필요. rename 실패해도 FM 는 이미 저장됨 → `OK: ...; WARN: rename failed — ...` 로 분리 보고.
+- `:rename t` also renames the file. The signature guard runs before saving; later rename failures may leave front matter saved (`OK: ...; WARN: rename failed — ...`).
 - filetags 값: 문자열 `"meta reasoning"`·`"meta,reasoning"`·`":meta:reasoning:"` / 리스트 `("meta" "reasoning")` 모두 허용. lowercase + alnum 검증 + sort + dedup 자동.
 - reference 값: `";"` 또는 `","` 구분 문자열 / 리스트 둘 다 허용. 결과는 `;` 구분.
 
@@ -118,6 +119,12 @@ ec '(agent-denote-set-front-matter "ID" :filetags (quote ("meta" "reasoning")) :
 # set front matter + auto rename (원샷)
 ec '(agent-denote-set-front-matter "ID" :title "정제된 제목" :filetags (quote ("ethics" "information")) :rename t)'
 ```
+
+### Signature changes
+
+- Requires [doomemacs-config v2026.12.13](https://github.com/junghan0611/doomemacs-config/releases/tag/v2026.12.13) (`ba88771`) or later. Check the running daemon: `ec '(fboundp (quote agent-denote-set-signature))'`.
+- `OK` passes post-checks; `SKIP: … no changes written` means no write. On `ERROR(changed)` or `ERROR(changed?)`, stop and inspect content and filename before retrying. A non-string signature signals a Lisp error.
+- With a signature-aware template, the rename guard checks filename/header agreement for front-matter, standalone, and bulk rename. Use the signature API for an intentional change; do not migrate existing notes automatically. See [#11](https://github.com/junghan0611/doomemacs-config/issues/11).
 
 ## EKG reading contract
 
@@ -150,9 +157,11 @@ ec '(mapcar #'\''buffer-name (buffer-list))'
 - `~/sync/org/...` may be part of the real workflow but still blocked for `agent-org-read-file`; treat that as a known interface boundary
 
 ### Daemon management
+
+Restart only on explicit operator approval. Updating source does not reload a running daemon.
+
 - thinkpad: `cd ~/repos/gh/doomemacs-config && ./run.sh agent start|stop|restart`
 - oracle: `~/openclaw/emacs-agent.sh start|stop|restart`
-- agent-server.el 을 고치면 **데몬 재시작해야 반영**된다 (위 restart).
 - 데몬이 hang 상태여도 `./run.sh agent restart` 가 복구한다: graceful `(kill-emacs)`
   를 5s timeout 으로 시도하고, 무응답이면 daemon PID 를 kill(→필요시 -9)한 뒤 stale
   socket 을 정리하고 start 한다 (bounded force-stop, 2026-07 수정). oracle
@@ -168,7 +177,6 @@ ec '(mapcar #'\''buffer-name (buffer-list))'
 - **rename 은 데몬 cwd 와 무관하게 repo 안에서 git mv** 한다. 과거 `agent-denote-rename-*`
   가 데몬 cwd(예: `~/openclaw/`)에 따라 `../org/...` 상대경로 + `.git` 없는 cwd 로
   `git mv` 를 돌려 **"status 128"** 으로 죽던 버그를 `default-directory` 고정으로 수정.
-- 위 수정은 `bin/agent-server.el` 에 있다 → **데몬 재시작 후** 유효.
 - **add-history 는 자동으로 `[YYYY-MM-DD Day HH:MM]` timestamp 를 앞에 붙인다.**
   CONTENT 에 또 timestamp 를 넣으면 `[now] [caller-time]` 이 중복된다 — CONTENT 엔
   timestamp 없이 메시지 본문만 넘겨라 (예: `"@pi — 작업 완료"` ✓, 앞에 `[2026-…]` ✗).
