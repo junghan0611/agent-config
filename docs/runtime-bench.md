@@ -8,6 +8,55 @@ A proving ground that can only install what it already believes in is not a prov
 
 That self-sufficiency is what lets the subject matter widen. The bench started at "does this skill load in five harnesses"; it now asks whether a runtime that writes its own skills beats a human-authored set, whether one sibling with an internal team costs the operator fewer inspection points than three visible ones, and — on the arm being built here rather than installed — whether a Lisp workspace can stand up an RLM loop that a Python REPL currently carries. See [§ Agent Runtime Bench](#agent-runtime-bench). The rule that makes those answers worth anything is boring and strict: **the subject is version-pinned and installed small**, so a re-run means the same thing twice.
 
+## Oracle workbench: separate houses on a native OpenClaw gateway
+
+**Working question:** Can Dot, Grokbot, and Muse keep distinct behavior and state on one gateway without a runtime fork? Hermes is a comparison runtime, not a migration target. Keep the Oracle deployment baseline and rollback procedure with the gateway owner; this workbench records comparison evidence and acceptance checks, not live configuration.
+
+1. **Pin the upgrade boundary.** Record the running gateway version, service entrypoint and state root separately from the package on disk. Identify the last known-good code/config/state combination before testing the next release. Treat a Docker-to-native migration and a routine version upgrade as distinct changes.
+2. **Test two houses before generalizing.** For the same harmless input, verify the resolved agent and session, workspace-local instructions and skills, and return channel independently. Check a scheduled turn as well as a chat turn. Include a negative case: a house cannot read another house's private state through tools or reply on its route. Routing separation alone is not a filesystem or tool permission boundary.
+3. **Compare memory and learned procedures.** On Hermes, trace what is written after a turn and what is loaded on a later turn. On OpenClaw, separate house-local notes and memory from deliberately shared skills; treat cross-house sharing as an explicit change, not a byproduct of a shared gateway.
+4. **Promote evidence, not templates.** Workspace packs and dashboards can suggest configuration and observability patterns. Do not install them into Oracle to judge them. Add a dashboard observation only when the pinned source or a scoped runtime receipt supports it; keep unrun checks as open questions.
+
+### Oracle baseline — 2026-12-13
+
+The OpenClaw operator reported a native 12.10 gateway (`0f68edc`) live via authenticated RPC and version/status checks (03:49 KST, ops `edd7b34`; not independently remeasured here). The upgrade unit is exact core plus official plugins; rollback pairs the launcher and binaries with matching quiesced state, authentication, and external references. Keep the operational procedure and receipts in the OpenClaw ops `VALIDATION.md` and `AUTOMATIONS.md`, not here.
+
+The operator observed seven existing agent IDs on one gateway and host UID, with separate workspaces and per-agent databases but a shared state root. Dot (`glgdot`) already has a pinned Home and no Telegram binding; `grok` and `muse` were not registered agent IDs. An active xAI plugin does not verify a Grok route.
+
+**First observation:** one naturally initiated turn in Dot's existing Web Home: capture resolved model and auth route, the Home/Entwurf pin, visible tools, and whether a write lands in its own workspace. Do not trigger production delivery or activate cron for the test. Follow with a synthetic cross-house denial check before making any isolation claim. Workspace repositories own identity, memory and skill sources; agent-config owns the comparison and shared skill contract.
+
+### Three house styles, one gateway — design proposal
+
+Compare three experiences before adding another runtime. These styles are local hypotheses, not claims about products with similar names. Dot already has an Oracle Home; Grokbot and Muse are proposed styles, not existing Oracle agent IDs.
+
+| Style | First experience | First boundary check |
+|---|---|---|
+| Dot — selective wake | A relevant event wakes the right Home; unrelated or repeated events stay quiet. Session continuity is a consequence of the target, not the wake policy itself. | Verify event admission, deduplication, Home routing, and stop conditions separately. |
+| Grokbot — teach once, repeat | Demonstrate a harmless routine, inspect the Skill Workshop result, then verify it loads and replay it once. | Distinguish local Apply and Undo from promotion to the shared Git skill source; no automatic sharing. |
+| Muse — personal everyday agent | Start with one daily-life routine: turn the user's notes and commitments into a useful private briefing and ask only about unresolved decisions. | Scope personal inputs and private delivery; do not send messages or alter commitments without permission. No coding CLI integration is required. |
+
+Product references are not equivalence claims: [Dot](https://new.computer/dot) was a personal companion; [Grok Bot](https://docs.grok.com/grok-bot/overview) describes proactive teammates and teachable routines. The Muse-style house here means the personal everyday experience GLG wants to explore, not Muse Code. Treat the vendor's broader product strategy as a separate claim requiring its own source. The upstream `skills/skill-creator` is a bundled authoring workflow, but **Skill Workshop is the relevant Oracle runtime surface** for learning and replay.
+
+Keep one shared contract: **trigger → house and session → allowed tools and writes → result and delivery → stop**. The reviewed [OpenClaw 12.10 automation docs](https://github.com/openclaw/openclaw/tree/0f68edcaed4a/docs/automation/cron-jobs) ground it in `sessionTarget`, `toolsAllow`, job scratch and `record_result`, `delivery.mode`, and the run timeout. Keep standing instructions in the job message and mutable state in scratch; scratch enters model context and must not contain secrets. For a silent run, `delivery.mode=none` is not enough: also exclude the `message` tool and check for no outbound delivery. Use Home or an explicit persistent session for continuity, and `isolated` for a fresh one-shot transcript, not as an access-control boundary. First compare manually initiated turns. Exercise only one automatic trigger after those boundaries are visible; do not enable a recurring loop per house by default. On each Oracle upgrade, recheck the trigger, session target, auth, stop condition, and any repeat delivery on restart. Heartbeat migration to ordinary automations already predates the 12.10 tag (`docs/releases/2026.8.1/automations-and-scheduling.md`); this does not establish Oracle's actual migrated state. Inspect the job inventory including disabled jobs before assuming legacy heartbeat deduplication or no-route behavior survives. This bench does not run Doctor or change jobs.
+
+### Oracle 12.10: what is available and what still needs a test
+
+Reported by the OpenClaw operator on 2026-12-13 from authenticated `plugins.list`, `skills.workshop.list`, the existing route/job inventory, and installed 12.10 documentation. This is an operator receipt, not a playback test in this workbench.
+
+- **Grokbot / Skill Workshop:** bundled `skill-workshop` is active; Dot reports `auto` with no live or draft learned skills. Other houses have live entries, which do not prove how they were written. Foreground `skill_workshop` can create or patch in the same turn when permitted, and `/learn` is an explicit entry point. `auto` may apply background learning for the next turn; `propose` stages background changes, but does not turn off foreground writes. Inspect load, replay and Undo in a separately approved harmless trial. Workshop state belongs to the agent, outside workspace Git and the shared skill source; learned skills can bypass the ordinary skill allowlist, so confirm visibility and archive behavior separately. See installed `tools/skill-workshop.md` and `tools/self-learning.md`.
+- **Dot / wake policy:** its pinned Home exists, with no Telegram binding or active Dot-owned schedule in the reported inventory. An explicit wake, a quiet event that does not start a turn, and quiet hours that suppress delivery are three different contracts. Test duplicate events, quiet/no-turn, a single exact-Home wake and stopping without a late reply using a synthetic Home. A queue receipt is not a completed turn; stopping a run is not undoing an external effect. See installed `cli/system.md`, `gateway/protocol/rpc-session-control.md`, and ops `AUTOMATIONS.md`.
+- **Muse / personal everyday agent:** a personal Home, its own memory, scoped reminders and private notification delivery are documented OpenClaw primitives. Start with one private routine using approved personal inputs; do not assume live Calendar/Gmail/Drive delegation or permission to edit commitments. Separate personal and work scopes, and verify no delivery to family or another Home. See installed `concepts/memory.md`, `web/notifications.md`, and `automation/cron-jobs/`.
+
+### OpenClaw tuning references — source review, 2026-12-13
+
+These are references for different layers, not deployment candidates. The sibling review inspected pinned code and workflow wiring; it did not execute the projects or their tests.
+
+| Reference | What to borrow | Where to stop |
+|---|---|---|
+| [openclaw-team `0f2f1cb`](https://github.com/armstrys/openclaw-team/tree/0f2f1cb751d22c38052a01f5a5195fb36feb7977) | House-local identity, heartbeat and working notes as separate files | `openclaw.json` uses legacy roster/config fields and enables recurring agent work. No repository test suite was found in the reviewed tree. Do not copy its config or bootstrap into the production home. |
+| [Mission Control `60e80e1`](https://github.com/builderz-labs/mission-control/tree/60e80e1e8efa55bf08dadf43504d1074dfae6b58) | Run visibility and distinct local/gateway end-to-end suites; see `.github/workflows/quality-gate.yml` | `src/lib/agent-sync.ts` and the security-scan fix route write OpenClaw configuration. Evaluate observability separately, without giving a second tool write access to the gateway config. |
+| [ClawHub `cff8c50`](https://github.com/openclaw/clawhub/tree/cff8c50d5dd057d2736c6161ce473c304576f041) | External skill provenance with a local lock and per-skill origin record (`docs/cli.md`) | Local pinning and scan signals are not source verification. Review external skills in a separate tree; keep the shared Git skill source authoritative. |
+
 ## Agent Runtime Bench
 
 Some questions cannot be answered by reading a project's README. *Does a runtime that generates its own skills from experience beat a human-authored skill set?* You only find out by standing both up on the same machine, giving them the same repeated task, and looking at what each wrote down afterwards.

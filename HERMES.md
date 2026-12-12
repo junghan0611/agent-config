@@ -153,3 +153,14 @@ hermes mcp serve
 ```
 
 `hermes login`은 폐기(Nous Portal 전용). 인증은 `hermes auth add <provider> --type oauth`.
+
+## [2026-12-13] Oracle OpenClaw와 집의 경계 비교
+
+이번 소스 읽기 좌표는 [Hermes `e47a0d52`](https://github.com/NousResearch/hermes-agent/tree/e47a0d52d7bc0c2daffd4a168fd972ae732496af) 및 [OpenClaw `c01c7b70`](https://github.com/openclaw/openclaw/tree/c01c7b701d0eaaac19793601a42187878bbc6319)이다. 이전 설치 핀 및 운영 버전과 별개다. 설치·실행 비교는 하지 않았다.
+
+- **기억:** Hermes `tools/memory_tool.py:2–5`의 `MEMORY.md`·`USER.md`는 세션 시작 때 프롬프트 스냅샷으로 고정된다. 파일 쓰기와 현재 프롬프트 반영은 별개다. OpenClaw에서는 집별 기억 범위와 명시적 공유 경로를 따로 본다(`docs/concepts/multi-agent.md`).
+- **스킬 승격:** Hermes의 턴 후 리뷰는 기억·스킬을 직접 쓸 수 있다(`agent/background_review.py`). `tools/skill_manager_guards.py:145–168`에서 pin은 삭제를 막지만 일반 pin만으로 편집을 막지는 않는다. 공용 정본을 연결하지 않는 기존 원칙을 유지한다. 리뷰 발동 간격은 코드 기본값과 예시가 달라 실효값 미확정이다.
+- **예약 작업:** Hermes `cron/scheduler.py:2377–2378`은 기억을 읽되 턴 후 리뷰를 생략한다. 예약 에이전트의 도구 권한까지 없어진다는 뜻은 아니다. OpenClaw에서는 대화 턴과 예약 턴의 주소·도구·응답 경로를 따로 검증한다.
+- **집의 경계:** OpenClaw 워크스페이스는 기본 작업 디렉터리지 샌드박스가 아니다(`docs/concepts/agent-workspace.md:16`). pinned upstream의 세션 도구 기본값(`src/plugin-sdk/session-visibility.ts:131–138,213–216`)과 Oracle 실효 권한은 별개이며, 후자는 합성 부정 검수 전 미확인이다.
+
+[Oracle 워크벤치](docs/runtime-bench.md#oracle-workbench-separate-houses-on-a-native-openclaw-gateway)에서 운영자가 보고한 네이티브 기준과 첫 검증 장면을 관리한다. Hermes 채택이나 운영 변경을 뜻하지 않는다.

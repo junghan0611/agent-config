@@ -305,5 +305,21 @@
 		"column": "letta",
 		"role": "base",
 		"column_label": "Letta"
+	},
+	{
+		"id": "hermes",
+		"name": "Hermes Agent",
+		"kind": "독립 에이전트 런타임",
+		"sources": [
+			{
+				"repo": "NousResearch/hermes-agent",
+				"kind": "repo",
+				"sha": "e47a0d52d7bc0c2daffd4a168fd972ae732496af",
+				"read_at": "2026-12-13"
+			}
+		],
+		"column": "hermes",
+		"role": "base",
+		"column_label": "Hermes"
 	}
 ]

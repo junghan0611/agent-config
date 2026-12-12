@@ -4879,5 +4879,85 @@
 		"houses": [
 			"letta"
 		]
+	},
+	{
+		"id": "hermes.memory.snapshot",
+		"axis": "continuity",
+		"statement": "Hermes는 MEMORY.md와 USER.md를 세션 시작 스냅샷으로 프롬프트에 넣으며, 같은 세션에서 파일을 수정해도 스냅샷이 바뀌지 않는다.",
+		"evidence": "code",
+		"receipts": [
+			{
+				"ref": "NousResearch/hermes-agent:tools/memory_tool.py:2–5",
+				"sha": "e47a0d52d7bc0c2daffd4a168fd972ae732496af",
+				"evidence": "code",
+				"via": "HERMES.md 2026-12-13"
+			}
+		],
+		"observed_at": "2026-12-13",
+		"observer": "agent-config 하네스 관측 문서",
+		"status": "current",
+		"houses": [
+			"hermes"
+		]
+	},
+	{
+		"id": "hermes.skills.pin",
+		"axis": "whose-home",
+		"statement": "Hermes 스킬의 pin은 삭제를 차단하지만 자체로는 내용 편집을 차단하지 않는다.",
+		"evidence": "code",
+		"receipts": [
+			{
+				"ref": "NousResearch/hermes-agent:tools/skill_manager_guards.py:145–168",
+				"sha": "e47a0d52d7bc0c2daffd4a168fd972ae732496af",
+				"evidence": "code",
+				"via": "HERMES.md 2026-12-13"
+			}
+		],
+		"observed_at": "2026-12-13",
+		"observer": "agent-config 하네스 관측 문서",
+		"status": "current",
+		"houses": [
+			"hermes"
+		]
+	},
+	{
+		"id": "hermes.cron.review",
+		"axis": "inside-outside",
+		"statement": "Hermes cron 실행은 기억을 로드하고 턴 후 리뷰를 생략한다.",
+		"evidence": "code",
+		"receipts": [
+			{
+				"ref": "NousResearch/hermes-agent:cron/scheduler.py:2377–2378",
+				"sha": "e47a0d52d7bc0c2daffd4a168fd972ae732496af",
+				"evidence": "code",
+				"via": "HERMES.md 2026-12-13"
+			}
+		],
+		"observed_at": "2026-12-13",
+		"observer": "agent-config 하네스 관측 문서",
+		"status": "current",
+		"houses": [
+			"hermes"
+		]
+	},
+	{
+		"id": "openclaw.workspace.sandbox",
+		"axis": "whose-home",
+		"statement": "OpenClaw 문서는 워크스페이스를 기본 작업 디렉터리로 설명하며 샌드박스와 구분한다.",
+		"evidence": "claim",
+		"receipts": [
+			{
+				"ref": "openclaw/openclaw:docs/concepts/agent-workspace.md:16",
+				"sha": "c01c7b701d0eaaac19793601a42187878bbc6319",
+				"evidence": "claim",
+				"via": "HERMES.md 2026-12-13"
+			}
+		],
+		"observed_at": "2026-12-13",
+		"observer": "agent-config 하네스 관측 문서",
+		"status": "current",
+		"houses": [
+			"openclaw"
+		]
 	}
 ]
