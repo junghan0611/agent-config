@@ -22,7 +22,7 @@ Binary: `{baseDir}/denotecli`. All output is JSON. Default --dirs: ~/org.
 | `graph` | ID | Outgoing + incoming links (backlinks) |
 | `tags` | [--top N] [--pattern PAT] [--suggest] | Tag stats, duplicate detection |
 | `keyword-map` | [QUERY] | Korean↔English keyword mapping |
-| `create` | --title T --tags T [--dir D] [--content C] | Create new Denote note |
+| `create` | --title T --tags T [--dir D] [--content C] | Create a Denote note; avoid parallel or same-second creates unless the installed binary includes [the collision fix](https://github.com/junghan0611/denotecli/issues/1) |
 | `rename-tag` | --from T --to T [--dry-run] | Batch rename tag across all files |
 
 ## Examples
@@ -70,6 +70,9 @@ For date queries: `day` + gitcli + lifetract = full daily view (see day-query sk
 
 ## Output Contract
 
+- **Collision handling first shipped in [denotecli v2026.12.13](https://github.com/junghan0611/denotecli/releases/tag/v2026.12.13) ([#1 fix](https://github.com/junghan0611/denotecli/issues/1#issuecomment-7659980697)).** Do not infer this from the skill's version or assume an older installed binary is safe: older builds may overwrite a note or create duplicate IDs. Until the fixed binary is verified, issue creates serially and in different seconds.
+- **Fixed `create`:** an ID already present or claimed by another cooperating `denotecli create` in the immediate destination directory returns exit `1` with `id in use`. The command does not wait, auto-retry, or overwrite the existing note. This is not collection-wide uniqueness and does not coordinate with Emacs or other writers.
+- **Fixed ID lookup:** `read`, `read --outline`, and `graph` return exit `1` with `ambiguous id` on stderr when the requested ID matches distinct note paths under the selected roots. The same path encountered through overlapping roots counts once. Successful JSON and not-found behavior are unchanged; do not choose an arbitrary match or auto-rename notes.
 - **Empty result = `[]`** (JSON array), never `null`. Applies to all search-like commands (`search`, `search-content`, `search-headings`, `tags`, `keyword-map`, `graph` outgoing/incoming, `read --outline`, `rename-tag`, `day` entries). Safe to call `len(json.load(...))` directly. New in `e0a6c52` (2026-05-12).
 - **Unknown flag = fatal.** `error: unknown flag: --X` → exit 1. No silent ignore. Typos like `--tag` (vs `--tags`) or `--limit` (vs `--max`) are caught immediately. Applies to all 12 commands. New in `e0a6c52`.
 - **Header-aware indexing.** `search` and `--tags` index `#+title:` and `#+filetags:` headers (top 30 frontmatter lines) **in union with** the filename slots. Previously filename-only — 6.4% of corpus (192/3,505 notes) had header-only words that silently missed. Each result carries `header_title` field when present. Added 2026-05-12.
