@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file:; style-src 'unsafe-inline'; img-src blob:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Local Image Markup</title>
+<style>
+:root { color-scheme: light dark; font: 16px system-ui; }
+body { margin: 1rem; }
+header { display: flex; gap: .65rem; flex-wrap: wrap; align-items: center; }
+button, select, input { font: inherit; }
+canvas { display: block; max-width: 100%; height: auto; touch-action: none; cursor: crosshair; outline: 1px solid #888; }
+#status { min-height: 1.5em; }
+#label-form { margin: .5rem 0; }
+#label-form textarea { font: inherit; vertical-align: middle; max-width: 95%; }
+</style>
+<h1>Local Image Markup</h1>
+<header>
+	<label>Open image <input id="file" type="file" accept="image/png,image/jpeg,image/webp"></label>
+	<button id="blank">New blank</button>
+	<label>Tool <select id="shape"><option value="pen">Pen</option><option value="text">Text</option><option value="box">Box</option><option value="arrow">Arrow</option><option value="move">Move</option></select></label>
+	<label>Ink <input id="color" type="color" value="#242936"></label>
+	<button id="undo" disabled>Undo</button>
+	<button id="copy" disabled>Copy PNG</button>
+	<button id="save" disabled>Save PNG</button>
+	<button id="cancel" hidden>Cancel without saving</button>
+</header>
+<p id="status" role="status">Draw on the white canvas, or open, drop, or paste an image.</p>
+<form id="label-form" hidden>
+	<label>Text box <textarea id="label-text" rows="2" cols="36" maxlength="200" required></textarea></label>
+	<button type="submit">Add text</button>
+	<button id="label-cancel" type="button">Cancel text</button>
+</form>
+<canvas id="canvas" width="1280" height="720" aria-label="Drawing and annotation canvas"></canvas>
+<script src="markup.js" defer></script>
+</html>

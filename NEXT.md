@@ -5,8 +5,15 @@
 - [x] Cyborg 단일 세션 아카이브와 로컬 BGE-M3 세션·가든 읽기 검수 완료.
 - [x] Oracle 격리본 수신 해시·양축 DB-only 검증·외부 호출 없는 최근 조회 확인.
 - [x] Andenken·agent-config `v2026.12.7` 공개. 관측된 OpenRouter 모델 표기 수정은 Andenken `8a0b5bc`로 푸시(추가 태그 없음).
-- [ ] **Oracle 실제 hosted 검색과 기본 경로 전환** ← CURRENT: GLG가 다음 텀에 다시 요청할 때까지 보류.
-- [ ] 검색 품질 평가 ← PAUSED: 운영 동선 검수와 분리.
+- [ ] **로컬 이미지 주석 → Pi 초안** ← CURRENT: `skills/draw/`로 승격. 실제 데스크톱에서 예정 경로 안내 → 저장 → 수동 경로 전달 확인.
+- [ ] **Oracle hosted 검색/기본 경로 전환 및 검색 품질 평가** ← PAUSED: hosted는 GLG 재요청까지, 순위는 운영 검수와 별도.
+
+# NOW — 대화 입력 UX
+
+- Next: [`draw`](skills/draw/SKILL.md)로 창 열기 → 사각형·화살표 → `Save PNG` → 안내받은 경로를 Pi·pi-durable·Claude Code에서 수동 전달할 수 있는지 무해한 이미지로 확인한다. 자동 주입은 하지 않는다.
+- [entwurf#156](https://github.com/junghan0611/entwurf/issues/156): durable에 이미 제출한 프롬프트 **원문 복사**와 붙여넣기 계약을 소비자 측에서 추적한다. `Ctrl+G` **현재 초안 편집**은 별도 동작이다. durable 공개 확장 표면에 editor/terminal 왕복 hook이 노출되면 이 집이 Emacs 연동 정책을 품고, 아니면 Entwurf reference shell에서 action 연결을 검토한다. 화면 스크래핑·라이브 SQLite로 대체하지 않는다.
+
+## 보류 — Oracle 검색
 
 - Current: Cyborg 기본 검색과 Oracle 격리 DB-only 최근 조회는 확인됐다. Oracle은 교체된 키로 같은 공개 문장의 직접 API 호출 1회에 성공했으나, 이전 요청과 응답 모델 ID가 달라 제공자 고정·호환성·실제 검색은 미검증이다.
 - Next: 요청이 오면 [memory-sync](skills/memory-sync/SKILL.md)와 Andenken `probes/hosted-query/README.md`에서 재개. 실제 제공자 확인과 동일 조건 비교, 사람 attestation, 승인된 공개 질의의 정식 CLI 검수 순서. 추가 호출, 전환, 원문 복제·OpenClaw·유료 재임베딩은 지금 하지 않는다.
@@ -47,7 +54,7 @@
 - [x] **5. OpenClaw 반영·Oracle 게시** — 17:51 import(seen10171/imported10164, API0, runId `20261116T084211Z-1429275-3116e6`), 17:53 `sync:openclaw:oracle --require-fts` rc0: 양쪽 11312 unique/4096/FTS healthy(indexed1047·unindexed10265·native query ok). 사전 보존: laptop `retained/20261116-openclaw-before`, Oracle 같은 경로 listsha `03757349…`/135파일. 영수증 `evidence-sonnet/oc-{pre,import,publish}.log`, `oc-publish-pre.txt`.
 - [x] **6. G8 정상운영 복귀** — 17:55:02 holder(PID1279987/startTicks94552650/lock dev59 ino258/pane %85) fresh 확인 → 17:55:12 SIGTERM 1회 rc0, pid 소멸, lock 파일 보존·`flock -n` probe rc0. 9a515e 독립 재관측. 영수증 `evidence-sonnet/g8-release.log` (sha `a24d6706…8362c`). 해제 시점 post-adoption 쓰기 0(live ino12345954, 메타4 불변).
 
-# NOW — 다음 한 걸음
+## 보류 — 검색 품질과 이전 확대 검수
 
 - Current: 세션·가든 도구의 Pi 연결과 합성 세션 과제에서의 효용은 확인했고, 실제 세션 주제 검색과 순위 개선 효과는 미확인이다.
 - **다음 한 수 (세션 검수):** Andenken 코디와 개선 조건이 발동할 수 있는 독립 평가를 먼저 고른다. 같은 DB·검색 예산에서 첫 근거 노출과 최종 판단·인용을 분리한다. 비공개 세션은 외부 모델에 넘기지 않는다. `tests/memory-task-eval/README.md`가 재실행 진입점이다(`d13308c`, `a5b3bc3`; Andenken `ca4ccca`). v2는 이번 순위 변경을 구조적으로 판별할 수 없어 미실행·비공개 보존했다. 무회귀로 읽거나 반복 실행하지 않는다.
