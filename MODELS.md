@@ -16,7 +16,7 @@ For a sibling request, use the backend and selector in the table. Pi defaults to
 | AGY Hydrogen         | `pi`          | `entwurf/agy-gemini-4-hydrogen` | AGY quota, primarily for ACP release smoke tests              |
 | Terra / Terra (work) | `pi`          | `openai-codex/gpt-6.1-terra`   | Work subscription via Codex OAuth                           |
 | Sol                  | `pi`          | `openai-codex/gpt-6.2-sol`     | Work subscription via Codex OAuth                           |
-| Astra                | `pi`          | `openai-codex/gpt-6.2-astra`   | Work subscription via Codex OAuth                           |
+| Astra                | `pi`          | `openai-codex/gpt-6.3-astra`   | Work subscription via Codex OAuth                           |
 | Luna                 | `pi`          | `openai-codex/gpt-6-luna`      | Work subscription via Codex OAuth                           |
 
 - For Fable, use native `claude --model fable --effort medium` (`ccf`). For a fresh sibling, pass `backend: claude-code` and `model: fable`. Use the AGY Hydrogen row for AGY ACP release smoke tests.
