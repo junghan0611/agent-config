@@ -1,6 +1,6 @@
 ---
 name: system-diagram
-description: 복잡한 일·시스템·프로젝트를 한 장의 구조 그림으로 설명한다. 내 담당과 핵심을 따로 표시하고, 아는 세부와 확인이 필요한 모름을 같은 그림에 담는다. 구성도, 도식화, 업무 흐름, 구조 그림, 관계도, 권한 경계, 데이터 흐름에 사용. 좌표 없는 JSON으로 저작하며 Mermaid를 기본으로 삼지 않는다.
+description: 복잡한 일·시스템·프로젝트를 한 장으로 설명한다. 역할·핵심·근거·미확인을 구분한 정적 구조도, 또는 실물 사진·신호 흐름·구성 전환·클릭 근거가 있는 대화형 HTML 계측/장비 지도를 만든다. 구성도, 도식화, 업무·데이터 흐름, 관계도, 권한 경계, 실사·사진형 다이어그램에 사용. 정적 그림은 좌표 없는 JSON이 기본이고 Mermaid를 기본으로 삼지 않는다.
 ---
 
 # System diagram — one question, one view
@@ -9,7 +9,8 @@ description: 복잡한 일·시스템·프로젝트를 한 장의 구조 그림�
 |---|---|
 | Start a figure | Copy `{baseDir}/examples/library.json`. Replace the question, nodes and relations. No coordinates or colors to write. |
 | Render locally | `python3 {baseDir}/render.py input.json output.svg` (Graphviz `dot` on PATH). Use `output.dot` for a stdlib-only draft. No external service. |
-| Check before handing over | Open the rendered image at the size the reader will use. Check ownership, direction, evidence and unknowns independently of the layout. |
+| Identify and compare physical setups | Follow [the local photo map recipe](references/physical-photo-map.md): actual photographs, top-to-bottom signal path, scenario switch, and evidence on click. Use HTML when those interactions answer the question better than a static figure. |
+| Check before handing over | Open the rendered image or each HTML scenario at the size the reader will use. Check ownership, direction, evidence and unknowns independently of the layout. |
 
 1. **Ask one question.** Map the main structure at the level needed for the decision, with neighboring dependencies that matter. Don't combine a physical map, permission model and state machine merely because they share names. Group repeated components rather than shrinking the text.
 2. **Mark two different things.** `mine: true` means the named reader/owner is actually responsible for this node, not merely interested in it. Say whose perspective it is in the title or notes if ambiguous. `core: true` means the node is central to the question. Neither implies the other; both can apply, or neither. The renderer uses a text badge for ownership and a thicker border plus text for core so the distinction survives grayscale. Don't guess ownership: write it under `unknown` when it matters.
