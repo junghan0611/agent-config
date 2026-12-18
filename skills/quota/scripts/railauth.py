@@ -14,8 +14,6 @@ import urllib.request
 HOME = os.path.expanduser("~")
 CODEX_AUTH = os.path.join(os.environ.get("CODEX_HOME") or os.path.join(HOME, ".codex"), "auth.json")
 CLAUDE_CREDS = os.path.join(HOME, ".claude", ".credentials.json")
-# Written and refreshed by agy itself; we only read it (never refresh).
-AGY_TOKEN = os.path.join(HOME, ".gemini", "antigravity-cli", "antigravity-oauth-token")
 
 TIMEOUT = 15
 

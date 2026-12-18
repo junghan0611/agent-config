@@ -34,8 +34,6 @@ into request headers and discarded.
 import datetime
 import json
 import os
-import re
-import subprocess
 import sys
 import urllib.error
 import urllib.request
@@ -87,10 +85,10 @@ CODEX_PLAN_LABELS = {
 }
 
 
-def collect_work_codex_cli():
+def collect_codex_cli():
     auth = _q._load_json(_q.CODEX_AUTH)
     if auth.get("auth_mode") != "chatgpt":
-        raise ValueError("Work quota requires a ChatGPT login in CODEX_HOME")
+        raise ValueError("Codex quota requires a ChatGPT login in CODEX_HOME")
     tokens = auth["tokens"]
     return _collect_wham(tokens["access_token"], tokens["account_id"])
 
@@ -166,74 +164,6 @@ def collect_claude():
     return {"plan": None, "gauges": gauges}
 
 
-AGY_BASE = "https://daily-cloudcode-pa.googleapis.com/v1internal:"
-
-
-class AgyTokenExpired(Exception):
-    """agy refreshes its own token; we trigger agy only when expired."""
-
-
-def _agy_expiry(s):
-    # agy writes Go RFC3339Nano (9 fractional digits); trim to microseconds.
-    return datetime.datetime.fromisoformat(re.sub(r"(\.\d{6})\d+", r"\1", s))
-
-
-def _agy_is_expired(tok):
-    return _agy_expiry(tok["expiry"]) <= datetime.datetime.now(datetime.timezone.utc)
-
-
-def _refresh_agy_token():
-    try:
-        subprocess.run(
-            ["agy", "models"],
-            stdout=subprocess.DEVNULL,
-            stderr=subprocess.DEVNULL,
-            timeout=15,
-            check=False,
-        )
-    except (OSError, subprocess.SubprocessError):
-        pass
-
-
-def collect_antigravity():
-    tok = _q._load_json(_q.AGY_TOKEN)["token"]
-    if _agy_is_expired(tok):
-        _refresh_agy_token()
-        tok = _q._load_json(_q.AGY_TOKEN)["token"]
-        if _agy_is_expired(tok):
-            raise AgyTokenExpired("agy token expired — open agy once to refresh it")
-    headers = {"Authorization": f"Bearer {tok['access_token']}",
-               "Content-Type": "application/json",
-               "User-Agent": "antigravity",
-               "Accept": "application/json"}
-
-    def post(method, body):
-        _, raw = _q._get(AGY_BASE + method, headers=headers,
-                         data=json.dumps(body).encode(), method="POST")
-        return json.loads(raw)
-
-    tier = post("loadCodeAssist", {"metadata": {"ideType": "ANTIGRAVITY"}})
-    plan = (tier.get("paidTier") or tier.get("currentTier") or {}).get("name")
-    # Only Gemini is routed through agy (GLG, 2026-11-15); the grouped
-    # Claude/GPT weekly/5h limits from retrieveUserQuotaSummary are not shown.
-    # Gemini has no grouped summary; its per-model buckets share one fraction,
-    # so show the tightest one.
-    gauges = []
-    gem = [b for b in post("retrieveUserQuota", {}).get("buckets") or []
-           if (b.get("modelId") or "").startswith("gemini-")
-           and b.get("remainingFraction") is not None]
-    if gem:
-        b = min(gem, key=lambda b: b["remainingFraction"])
-        gauges.append(gauge(
-            "gemini", "5h Gemini", (1 - b["remainingFraction"]) * 100,
-            resets_at=_iso(datetime.datetime.fromisoformat(b["resetTime"]))
-            if b.get("resetTime") else None,
-            # Not reported; inferred: resetTime held still across polls and
-            # sat exactly 5h after the first use (2026-11-15).
-            window="5h", basis="anchor"))
-    return {"plan": plan, "gauges": gauges}
-
-
 # --- per-rail cache -------------------------------------------------------
 #
 # Two jobs. (1) Do not re-poll a rail that answered moments ago -- claude's
@@ -247,7 +177,6 @@ CACHE_DIR = os.path.expanduser("~/.local/share/quota")
 CACHE = os.path.join(CACHE_DIR, "rails.json")
 
 MIN_INTERVAL = {"claude": 180,       # seconds; measured Retry-After was 165
-                "antigravity": 180,  # undocumented; poll no harder than claude
                 "opencode-go": 180,
                 "deepseek": 300, "openrouter": 300}
 STALE_MAX = 6 * 3600            # older than this and the numbers are noise
@@ -332,8 +261,7 @@ def collect_openrouter():
 
 RAILS = [
     ("claude", collect_claude),
-    ("codex-cli", collect_work_codex_cli),
-    ("antigravity", collect_antigravity),
+    ("codex-cli", collect_codex_cli),
     ("opencode-go", collect_opencode_go),
     ("deepseek", collect_deepseek),
     ("openrouter", collect_openrouter),
@@ -366,8 +294,6 @@ def _reason(e):
         return f"HTTP {e.code} from vendor endpoint"
     if isinstance(e, FileNotFoundError):
         return f"credential file missing: {e.filename}"
-    if isinstance(e, AgyTokenExpired):
-        return str(e)
     if isinstance(e, KeyError):
         return f"expected field/credential missing: {e}"
     return f"{type(e).__name__}: {e}"

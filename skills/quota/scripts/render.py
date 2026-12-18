@@ -175,6 +175,13 @@ def render_text(snap, color=True, barw=20):
     lines.append(c(head, BOLD))
     lines.append("")
 
+    # Balance gauges have no usage bar. A 20-dot placeholder plus the
+    # amount pad wrapped "Remaining account credits" onto a second line.
+    wallet_w = max(
+        (dwidth(g["label"]) for rail in snap["rails"] for g in rail.get("gauges") or []
+         if g.get("used_pct") is None),
+        default=0,
+    )
     for rail in snap["rails"]:
         name = rail["rail"]
         if rail["status"] == "unavailable":
@@ -193,13 +200,17 @@ def render_text(snap, color=True, barw=20):
         lines.append(f"{c(pad(name, 18), BOLD)}{plan}{tag}")
         for g in rail["gauges"]:
             mark = c("●", CYAN) if g.get("active") else " "
-            pct = g.get("used_pct")
-            pcts = "   —" if pct is None else f"{pct:>3.0f}%"
             amount = fmt_amount(g)
-            pace = fmt_pace(g, now)
             when = fmt_when(g.get("resets_at"), now)
             left = fmt_left(g.get("resets_at"), now)
             reset = f"{when}  {c(left, DIM)}" if g.get("resets_at") else c(g.get("note") or "—", DIM)
+            if g.get("used_pct") is None:
+                lines.append(
+                    f"  {mark} {pad(g['label'], wallet_w)} {c('···', DIM)}  {amount}  {reset}"
+                )
+                continue
+            pcts = f"{g['used_pct']:>3.0f}%"
+            pace = fmt_pace(g, now)
             lines.append(
                 f"  {mark} {pad(g['label'], 18)}{bar(g, barw, color, now)} "
                 f"{c(pcts, level_color(g, now) if color else '')} "

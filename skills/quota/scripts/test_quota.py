@@ -22,8 +22,8 @@ import render
 import serve
 
 
-ACTIVE = ["claude", "codex-cli", "antigravity", "opencode-go", "deepseek", "openrouter"]
-RETIRED = ["zai", "grok", "pi-codex"]
+ACTIVE = ["claude", "codex-cli", "opencode-go", "deepseek", "openrouter"]
+RETIRED = ["zai", "grok", "pi-codex", "antigravity"]
 
 
 class QuotaTransportTests(unittest.TestCase):
@@ -97,10 +97,6 @@ class QuotaTests(unittest.TestCase):
         auth = {
             collect._q.CODEX_AUTH: {"auth_mode": "chatgpt", "tokens": {"access_token": "fake-codex", "account_id": "fixture"}},
             collect._q.CLAUDE_CREDS: {"claudeAiOauth": {"accessToken": "fake-claude"}},
-            collect._q.AGY_TOKEN: {"token": {
-                "access_token": "fake-agy",
-                "expiry": (self.now + datetime.timedelta(minutes=30)).isoformat()[:19]
-                + ".123456789+09:00"}},
         }
         self.load.side_effect = lambda path: auth[path]
         self.api_key.side_effect = lambda name: "fake-" + name
@@ -119,12 +115,6 @@ class QuotaTests(unittest.TestCase):
                 "plan_type": "prolite", "rate_limit": {"primary_window": {
                     "limit_window_seconds": 604800, "used_percent": 30,
                     "reset_at": int((self.now + datetime.timedelta(days=2)).timestamp())}}},
-            collect.AGY_BASE + "loadCodeAssist": {
-                "currentTier": {"name": "Antigravity"}, "paidTier": {"name": "Google AI Pro"}},
-            collect.AGY_BASE + "retrieveUserQuota": {"buckets": [
-                {"modelId": "gemini-3-flash", "resetTime": end, "remainingFraction": 0.9},
-                {"modelId": "gemini-2.5-pro", "resetTime": end, "remainingFraction": 0.8},
-                {"modelId": "claude-opus-5-5-high", "resetTime": end, "remainingFraction": 0.1}]},
         }
 
         def get(url, headers, data=None, method=None, *, follow_redirects=True):
@@ -138,8 +128,10 @@ class QuotaTests(unittest.TestCase):
         self.assertEqual([name for name, _ in collect.RAILS], ACTIVE)
         for name in RETIRED:
             self.assertFalse(hasattr(collect, f"collect_{name}"))
+        self.assertFalse(hasattr(collect, "collect_antigravity"))
         self.assertFalse(hasattr(collect._q, "GROK_AUTH"))
         self.assertFalse(hasattr(collect._q, "_grok_access_token"))
+        self.assertFalse(hasattr(collect._q, "AGY_TOKEN"))
 
     def test_all_collectors_use_only_active_auth_and_endpoints(self):
         responses = self.fake_vendors()
@@ -147,9 +139,9 @@ class QuotaTests(unittest.TestCase):
         snap = collect.snapshot(force=True)
         self.assert_active(snap)
         self.assertEqual([r["status"] for r in snap["rails"]], ["ok"] * len(ACTIVE))
-        self.assertEqual([r["gauges"][0]["used_pct"] for r in snap["rails"]], [20, 30, 20, 0, None, None])
+        self.assertEqual([r["gauges"][0]["used_pct"] for r in snap["rails"]], [20, 30, 0, None, None])
         self.assertEqual([r["gauges"][0]["used"] for r in snap["rails"][-2:]], [4.8, 6.15])
-        go = snap["rails"][3]
+        go = snap["rails"][2]
         self.assertIsNone(go["plan"])
         self.assertEqual([(g["key"], g["used_pct"], g["active"], g["window_seconds"]) for g in go["gauges"]],
                          [("rolling", 0, False, 18000), ("weekly", 100, True, 604800),
@@ -160,17 +152,13 @@ class QuotaTests(unittest.TestCase):
         self.assertEqual(go_request.kwargs["headers"]["Authorization"], "Bearer fake-OPENCODE_API_KEY")
         self.assertEqual(go_request.kwargs["headers"]["User-Agent"], "agent-config-quota/1.0")
         self.assertFalse(go_request.kwargs["follow_redirects"])
-        agy = snap["rails"][2]
-        self.assertEqual(agy["plan"], "Google AI Pro")
-        self.assertEqual([(g["label"], g["used_pct"]) for g in agy["gauges"]],
-                         [("5h Gemini", 20)])
         self.assertEqual(snap["rails"][1]["plan"], "ChatGPT Pro (prolite)")
         self.assertEqual(snap["rails"][1]["gauges"][0]["window"], "7d")
         self.assertTrue(snap["rails"][0]["gauges"][0]["active"])
         self.assertEqual({c.args[0] for c in self.http.call_args_list}, set(responses))
         self.assertEqual([c.args[0] for c in self.load.call_args_list],
-                         [collect._q.CLAUDE_CREDS, collect._q.CODEX_AUTH, collect._q.AGY_TOKEN])
-        self.assertEqual(self.http.call_count, 7)
+                         [collect._q.CLAUDE_CREDS, collect._q.CODEX_AUTH])
+        self.assertEqual(self.http.call_count, 5)
         wham_headers = [c.kwargs["headers"] for c in self.http.call_args_list
                         if c.args[0].endswith("/wham/usage")]
         self.assertEqual([(h["Authorization"], h["chatgpt-account-id"]) for h in wham_headers],
@@ -188,14 +176,14 @@ class QuotaTests(unittest.TestCase):
         self.fake_vendors()
         cache = self.cache_load.return_value
         collect._snapshot(automatic=True)
-        self.assertEqual(set(cache["_automatic_attempts"]), {"antigravity"})
-        self.assertEqual(self.http.call_count, 2)  # two requests within this one rail
+        self.assertEqual(set(cache["_automatic_attempts"]), {"claude"})
+        self.assertEqual(self.http.call_count, 1)
         collect._snapshot(automatic=True)
+        self.assertEqual(self.http.call_count, 1)
+        cache["_automatic_attempts"]["claude"] = (self.now - datetime.timedelta(seconds=61)).isoformat()
+        collect._snapshot(automatic=True)
+        self.assertEqual(set(cache["_automatic_attempts"]), {"claude", "codex-cli"})
         self.assertEqual(self.http.call_count, 2)
-        cache["_automatic_attempts"]["antigravity"] = (self.now - datetime.timedelta(seconds=61)).isoformat()
-        collect._snapshot(automatic=True)
-        self.assertEqual(set(cache["_automatic_attempts"]), {"antigravity", "claude"})
-        self.assertEqual(self.http.call_count, 3)
 
     def test_automatic_cache_write_failure_does_not_poll(self):
         self.cache_save.side_effect = OSError("read-only cache")
@@ -219,39 +207,10 @@ class QuotaTests(unittest.TestCase):
         self.load.assert_not_called()
         self.http.assert_not_called()
 
-    def test_expired_agy_token_triggers_refresh_and_fails_closed_if_still_expired(self):
-        self.fake_vendors()
-        self.load.side_effect = lambda path: {"token": {
-            "access_token": "fake-agy", "expiry": "2020-01-01T00:00:00.123456789+09:00"}}
-        with patch.object(collect, "_refresh_agy_token") as refresh:
-            snap = collect.snapshot(only={"antigravity"}, force=True)
-        refresh.assert_called_once_with()
-        rail = snap["rails"][0]
-        self.assertEqual(rail["status"], "unavailable")
-        self.assertIn("open agy", rail["reason"])
-        self.http.assert_not_called()
-
-    def test_expired_agy_token_succeeds_after_refresh(self):
-        self.fake_vendors()
-        expired = {"token": {
-            "access_token": "stale-agy", "expiry": "2020-01-01T00:00:00.123456789+09:00"}}
-        fresh = {"token": {
-            "access_token": "fresh-agy",
-            "expiry": (self.now + datetime.timedelta(minutes=59)).isoformat()[:19]
-            + ".123456789+09:00"}}
-        self.load.side_effect = [expired, fresh]
-        with patch.object(collect, "_refresh_agy_token") as refresh:
-            snap = collect.snapshot(only={"antigravity"}, force=True)
-        refresh.assert_called_once_with()
-        rail = snap["rails"][0]
-        self.assertEqual(rail["status"], "ok")
-        self.assertEqual(rail["plan"], "Google AI Pro")
-        self.assertEqual(self.http.call_count, 2)
-
     def test_legacy_cache_is_not_an_active_rail(self):
         snap = self.cached_snapshot()
         self.assert_active(snap)
-        self.assertEqual([r["status"] for r in snap["rails"]], ["ok", "stale", "ok", "ok", "ok", "ok"])
+        self.assertEqual([r["status"] for r in snap["rails"]], ["ok", "stale", "ok", "ok", "ok"])
         self.assertEqual([r["gauges"] for r in snap["rails"]], [self.gauges] * len(ACTIVE))
         self.cache_save.assert_called_once()
         self.assertIn("real auth read", self.cache_load.return_value["codex-cli"]["error"])
@@ -286,6 +245,20 @@ class QuotaTests(unittest.TestCase):
         self.assert_active(snap)
         self.assertTrue(all("not re-polled" in r["reason"] for r in snap["rails"]))
         self.load.assert_not_called()
+
+    def test_wallet_rows_use_a_short_leader_on_one_line(self):
+        snap = {"ts": self.now.isoformat(), "rails": [
+            {"rail": "deepseek", "status": "ok", "plan": "API wallet", "gauges": [
+                collect.gauge("USD", "Remaining balance", None, used=4.78, unit="USD")]},
+            {"rail": "openrouter", "status": "ok", "plan": "API wallet", "gauges": [
+                collect.gauge("credits", "Remaining account credits", None, used=6.11, unit="USD")]},
+        ]}
+        rows = [line for line in render.render_text(snap, color=False).splitlines()
+                if "Remaining" in line]
+        self.assertEqual(len(rows), 2)
+        self.assertTrue(all("\n" not in line and "·" * 8 not in line and "···" in line for line in rows))
+        self.assertLess(max(len(line) for line in rows), 72)
+        self.assertEqual(rows[0].index("4.78"), rows[1].index("6.11"))
 
     def test_plain_and_color_renderers_do_not_revive_cached_rail(self):
         snap = self.cached_snapshot()

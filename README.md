@@ -71,7 +71,7 @@ Use the backend and model selector in [MODELS.md](MODELS.md) for sibling launche
 
 ### Quota
 
-`./run.sh quota` shows usage and reset times for Codex, Claude, Antigravity and OpenCode Go alongside DeepSeek and OpenRouter API balances. The current snapshot is also available through `quota:json`, `quota:watch` and `quota:web`. OpenCode Go reads its shared 5-hour, weekly and monthly meters using `OPENCODE_API_KEY`. [Quota commands and credentials](skills/quota/SKILL.md)
+`./run.sh quota` shows usage and reset times for Codex, Claude and OpenCode Go alongside DeepSeek and OpenRouter API balances. The current snapshot is also available through `quota:json`, `quota:watch` and `quota:web`. OpenCode Go reads its shared 5-hour, weekly and monthly meters using `OPENCODE_API_KEY`. [Quota commands and credentials](skills/quota/SKILL.md)
 
 ### Semantic Memory → [andenken](https://github.com/junghan0611/andenken)
 
