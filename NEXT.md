@@ -13,6 +13,12 @@
 - Next: [`draw`](skills/draw/SKILL.md)로 창 열기 → 사각형·화살표 → `Save PNG` → 안내받은 경로를 Pi·pi-durable·Claude Code에서 수동 전달할 수 있는지 무해한 이미지로 확인한다. 자동 주입은 하지 않는다.
 - [entwurf#156](https://github.com/junghan0611/entwurf/issues/156): durable에 이미 제출한 프롬프트 **원문 복사**와 붙여넣기 계약을 소비자 측에서 추적한다. `Ctrl+G` **현재 초안 편집**은 별도 동작이다. durable 공개 확장 표면에 editor/terminal 왕복 hook이 노출되면 이 집이 Emacs 연동 정책을 품고, 아니면 Entwurf reference shell에서 action 연결을 검토한다. 화면 스크래핑·라이브 SQLite로 대체하지 않는다.
 
+## 보류 — Entwurf 0.80.0 출하 후 토큰 노출 재발 방지
+
+- GLG가 반복 노출을 보고했다. 전달받은 실패 방식: tmux 환경을 `grep '^PI_'`로 걸러도 값까지 출력된다. 이쪽에서 값·로그를 다시 열어 확인하지 않는다.
+- 출하 후 두 소유권으로 수선: **Entwurf**는 릴리즈 사전 검사에서 필요한 변수명만 허용하고 값 대신 설정됨/없음만 보고한다(환경 전체 덤프 금지). **agent-config**는 봇 토큰을 tmux 전역에서 빼고 발송 프로세스에만 주입할 수 있는지 검토한다. 합성 토큰으로 stdout/stderr에 값이 남지 않는지 회귀 검증한다.
+- 노출된 토큰의 교체는 별도 후속으로 추적한다. 이 인계로 비밀 조회·교체, 라이브 설정 변경, 형제 발신, 출하 변경을 실행하지 않는다.
+
 ## 보류 — Oracle 검색
 
 - Current: Cyborg 기본 검색과 Oracle 격리 DB-only 최근 조회는 확인됐다. Oracle은 교체된 키로 같은 공개 문장의 직접 API 호출 1회에 성공했으나, 이전 요청과 응답 모델 ID가 달라 제공자 고정·호환성·실제 검색은 미검증이다.
