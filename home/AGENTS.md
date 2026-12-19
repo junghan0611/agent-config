@@ -208,7 +208,8 @@ Use the `commit` skill before making commits. Use the `tag-release` skill before
 - Agent may create commits only under the active commit workflow. GLG decides whether and when to push; an agent may execute the push only when GLG explicitly requests it in the current session. A commit request alone never implies push, so several commits may be batched before one timeline entry.
 - After a requested push succeeds, stamp the agenda as required by the commit/release skill.
 - When writing GitHub issues or comments, label authorship at the top so reviewers know the perspective (agent draft ≠ GLG’s own voice). Short form:
-  `Author: <model> (<harness/session>, YYYY-MM-DD) — not GLG direct; review as a separate viewpoint.`
+  `Author: <model> (<harness>, garden <garden-id>, YYYY-MM-DD) — not GLG direct; review as a separate viewpoint.`
+  Include only the posting agent's own garden ID, not the IDs of collaborators or reviewers. If this session has no garden ID, omit that field rather than guessing.
   Optional footer: `Requested by GLG · drafted by <model> (YYYY-MM-DD) · awaiting review.`
 - In GitHub issue, PR and comment bodies, write each paragraph as one line and separate paragraphs with a blank line. Do not hard-wrap at a fill column: browser translation reads every line as its own sentence.
 

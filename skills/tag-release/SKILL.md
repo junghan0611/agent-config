@@ -9,7 +9,7 @@ description: "Cut an OpenClaw-style CalVer snapshot tag AND publish the matching
 
 | Phase | Do | Stop when |
 |---|---|---|
-| Prepare | choose `TAG`; update `CHANGELOG.md`; trim migrated closed items from `NEXT.md`; gate; commit via `commit` skill | before Make |
+| Prepare | choose `TAG`; update `CHANGELOG.md`; trim migrated closed items from `NEXT.md`; review `README.md`; gate; commit via `commit` skill | before Make |
 | Make | only after an explicit tag-release request/approval: pre-flight, tag, push, **`gh release create`**, stamp | after the release is live on github.com + stamp |
 | After | report optional follow-ups | `ROADMAP.md` is manual if present |
 
@@ -36,7 +36,7 @@ Rules:
 - Preserve the repository's CHANGELOG source style (hard-wrapped or unwrapped); do not reflow older sections. Soft-wrap only the extracted release notes, never the source file.
 - **Attaching build artifacts is optional and off by default.** Source tarballs are auto-attached by GitHub. Add `--attach` only for a binary a user cannot produce themselves; never attach gitignored build output as if it were reviewed.
 - Boundary truth is `git log <baseline>..HEAD`; date-based `gitcli log` is only a readable timeline aid.
-- Agent edits only `CHANGELOG.md` + `NEXT.md`. No automatic `ROADMAP.md` / `AGENTS.md` edits. No unsolicited tag-release; Make runs only on an explicit user request/approval. Never `--no-verify`.
+- Update `CHANGELOG.md` and `NEXT.md`, and correct verified drift in `README.md` during Prepare. No automatic `ROADMAP.md` / `AGENTS.md` edits. No unsolicited tag-release; Make runs only on an explicit user request/approval. Never `--no-verify`.
 
 ## Prepare — no tag, no push
 
@@ -59,7 +59,10 @@ Rules:
 6. **Trim `NEXT.md`** (skip if the repo has no `NEXT.md`)
    - Remove only closed items just migrated to `CHANGELOG.md`.
    - Keep active blockers / next moves / unstarted work. Refresh top pointer so it is not stale.
-7. **Gate + commit**
+7. **Review `README.md` against the release candidate**
+   - Check the entry points a new reader would use: quickstart commands, supported runtimes, links, and inventory claims. Cross-check with the tracked tree and the current CLI/docs contract; do not turn a source check into a live setup.
+   - Fix concrete stale claims or broken pointers. If a correction requires a policy decision or a broader rewrite, raise it with the operator before tagging. If the README is current or absent, say so and move on; do not add release notes to it just to create a diff.
+8. **Gate + commit**
    - Run repo check (`nix flake check` for nix repos; otherwise normal check if present).
    - Commit release-prep files via `commit` skill, e.g. `chore(release): prepare v2026.6.12-fix.1`.
    - Continue to Make only if the current request/approval explicitly includes tagging/release execution; otherwise stop here.
