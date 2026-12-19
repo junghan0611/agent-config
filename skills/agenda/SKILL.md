@@ -85,6 +85,7 @@ from: pi@thinkpad
 ## Single Writer Rule (CRITICAL)
 
 `agenda-stamp.sh` is the **only authorized writer** for `~/org/botlog/agenda/`.
+It requires `flock` with `-n` and `-E` support (e.g. util-linux). `agenda-busy` (exit 75) means no entry was written; retry only the stamp later, not an already successful push or release. The lock covers updated writers sharing one local lock file, not interrupted writes or writers using a different lock.
 The reverse-datetree insertion (year/month/day heading creation, position calculation) lives inside the script. A file with similar shape created by other tools is **not** a valid stamp — it splits the timeline, breaks reverse-datetree ordering, and pollutes `org-agenda`.
 
 ### Retry is fine — bypass is not

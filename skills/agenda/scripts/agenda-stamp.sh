@@ -69,6 +69,20 @@ MONTH_NUM=$(TZ='Asia/Seoul' date '+%m')
 MONTH_NAME=$(TZ='Asia/Seoul' date '+%B')
 DAY_ENTRY=$(TZ='Asia/Seoul' date '+%Y-%m-%d %A')
 
+# Keep one local writer across file discovery, creation and update. Never wait.
+LOCK_DIR="${HOME}/.local/state/agent-config"
+mkdir -p -- "$LOCK_DIR"
+exec 9>>"$LOCK_DIR/agenda-stamp.lock"
+if flock -n -E 75 9; then
+  :
+else
+  rc=$?
+  if [ "$rc" -eq 75 ]; then
+    echo 'agenda-busy: another stamp is writing; no entry written' >&2
+  fi
+  exit "$rc"
+fi
+
 # agenda 파일 찾기 — AGENDA_FILE 이 들어오면 그걸 쓴다.
 # 한 device 에 agenda 파일이 둘 이상이면 find|head -1 은 어느 쪽을 고를지 말하지 않는다
 # (2026-09-11: oracle 에 공용 agent-agenda 와 B 전용 b__agenda_oracle.org 가 같이 생겼다).
