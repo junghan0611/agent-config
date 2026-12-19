@@ -359,7 +359,10 @@ go_build() {
     return 0
   fi
 
-  (cd "$src_dir" && CGO_ENABLED=0 go build -trimpath -ldflags="-s -w $extra_ldflags" -o "$output" .)
+  if ! (cd "$src_dir" && CGO_ENABLED=0 go build -trimpath -ldflags="-s -w $extra_ldflags" -o "$output" .); then
+    _go_build_refuse "build FAILED"
+    return 0
+  fi
 
   local head src_tree bin_sha
   head=$(git -C "$repo_dir" rev-parse HEAD 2>/dev/null || echo "")
@@ -781,6 +784,33 @@ update_repos() {
   done
   return 0
 }
+
+# Narrow deployment through the same Go gate; preserve all other provenance rows.
+setup_build_denotecli() (
+  local staging out="$SKILLS_DIR/.provenance.json" n repo head tree sha
+  staging=$(mktemp -d "$SKILLS_DIR/denotecli/.build.XXXXXX") || return 1
+  trap 'rm -rf -- "$staging"' EXIT
+  GO_BUILD_FAILURES=()
+  GO_BUILD_PROVENANCE=()
+  go_build "$REPOS/denotecli/denotecli" "$staging/denotecli" || return 1
+  [ "${#GO_BUILD_FAILURES[@]}" -eq 0 ] && [ "${#GO_BUILD_PROVENANCE[@]}" -eq 1 ] || return 1
+  "$staging/denotecli" --version || return 1
+  IFS='|' read -r n repo head tree sha <<<"${GO_BUILD_PROVENANCE[0]}"
+  local input=$out
+  if [ ! -e "$out" ]; then
+    printf '{"tools":{}}\n' > "$staging/empty.json" || return 1
+    input="$staging/empty.json"
+  fi
+  jq -e --arg arch "$ARCH" --arg device "$(head -n 1 "$HOME/.current-device" 2>/dev/null || echo unknown)" --arg now "$(date -Iseconds)" \
+    --arg repo "$repo" --arg head "$head" --arg tree "$tree" --arg sha "$sha" \
+    'if (.tools | type) != "object" or (.arch != null and .arch != $arch) then error("incompatible existing provenance") else
+      .generated_at=$now | .device=$device | .arch=$arch |
+      .tools.denotecli={repo:$repo,vcs_revision:$head,src_tree:$tree,sha256:$sha} end' \
+    "$input" > "$staging/provenance.json" || return 1
+  mv -T -- "$staging/denotecli" "$SKILLS_DIR/denotecli/denotecli" || return 1
+  mv -T -- "$staging/provenance.json" "$out" || return 1
+  ok "denotecli installed with provenance"
+)
 
 # --- setup:build — Build all CLI binaries ---
 
@@ -2143,7 +2173,11 @@ case "${1:-help}" in
   setup:repos)
     setup_repos ;;
   setup:build)
-    setup_build ;;
+    case "$#:${2:-}" in
+      1:) setup_build ;;
+      2:denotecli) setup_build_denotecli ;;
+      *) fail "usage: ./run.sh setup:build [denotecli]"; exit 2 ;;
+    esac ;;
   doctor|doctor:bins)
     doctor_bins ;;
   setup:links)
