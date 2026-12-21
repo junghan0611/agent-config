@@ -15,18 +15,13 @@
  *
  *   OPENROUTER_API_KEY  memory-sync — embeddings only, never inference
  *   GROQ_API_KEY        transcribe — sources it too, since this landed
- *   GEMINI_API_KEY      gemini-image-gen.ts parses the file directly; the
- *                       command-glgimage script already had --env-file.
- *                       summarize keeps it as a FALLBACK only — its default
- *                       rail is the Claude CLI subscription (cli/claude/sonnet,
- *                       no API key at all), so no metered key is on the hot path
+ *   GEMINI_API_KEY      legacy ambient key, still blocked at provider discovery;
+ *                       image generation no longer reads it
  *   HF_TOKEN            pi-share-hf, a separate repo that is not installed
  *                       here as a pi extension
  *
- * Google is the one that had to change code: its consumer is an in-process pi
- * extension, so it could not fall back to a child shell's environment. GLG uses
- * Google for image generation only — an agent silently routed onto a Gemini
- * model is a real cost, which is why the key is hidden rather than left visible.
+ * This key guard does not disable models served through independent
+ * subscription providers, including Gemini models on OpenCode Go.
  *
  * On top of that, BASH_ENV=~/.env.local makes every bash pi spawns re-source
  * the file, so a child gets the keys back even without an explicit source. The

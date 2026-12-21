@@ -21,7 +21,6 @@ Moved from the root README at `f05f103` (2026-10-30) without rewriting; only lin
 | `glg-footer.ts` | Footer signature — device + cwd + branch + **model id** on line 1, which degrades from the left so a narrow i3wm tile keeps the model name |
 | ~~`go-to-bed.ts`~~ | **Disabled 2026-09-08** — blocked every tool 00:00-04:59, so autonomous sessions and entwurf's overnight tests stalled. Kept as `go-to-bed.ts.disabled` |
 | `peon-ping.ts` | Sound notifications |
-| `gemini-image-gen.ts` | Gemini image generation (nanobanana) |
 | `session-breakdown.ts` | Session cost breakdown |
 | `whimsical.ts` | Personality touches |
 

@@ -34,4 +34,6 @@ For a sibling request, use the backend and selector in the table. Pi defaults to
 
 - The thinking column records the local shell launchers. For active Go models, fresh siblings use the exact model ID in the table with `backend: pi`.
 - Only the listed rails are authorized. OpenRouter is not a sibling inference rail.
-- `pi --list-models` / `./run.sh models` inspect the catalog; they do not expand this roster.
+- `pi --list-models` / `./run.sh models` inspect the catalog; they do not expand this roster. Pi's `images` column refers to **input**, not generation.
+- [OpenCode Go](https://opencode.ai/docs/go/) has its own subscription login/key, independent of Google, xAI, and OpenAI API keys. For subscription-only use, leave **Use balance** off in the Go Console: it is the optional pay-as-you-go fallback. This repo does not change the account setting.
+- Raster generation is a separate capability. On 2026-12-21 the public [models.dev `opencode-go` catalog](https://models.dev/api.json) listed 53 entries, 40 accepting images and none advertising image output. For example, Gemini 4 Argon, Grok 4.7, and GPT-6 Luna accept image input and advertise text output. This is catalog evidence, not a restriction on what a Go-powered agent can do with local tools, nor a test of unpublished endpoints. Use [`glg-image`](skills/command-glgimage/SKILL.md) for verified ChatGPT-subscription raster generation; use [`draw`](skills/draw/SKILL.md) or [`system-diagram`](skills/system-diagram/SKILL.md) for local annotation and diagrams.

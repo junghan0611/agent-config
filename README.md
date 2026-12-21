@@ -107,7 +107,7 @@ Linked skills (`sorge`, `monova`), binary skills and their provenance gate, and 
 | `/discuss` | Planning interviewer — turns a rough idea into a plan by asking at most three questions a round, each with a recommended default. Does not implement |
 | `/boom` | Capture a crashed entwurf session into `.agent-reports/` for later triage |
 | `/pandoc-html` | Markdown/Org → Google Docs HTML/DOCX |
-| `/glg-image` | Image generation entry |
+| `/glg-image` | [Raster image generation](skills/command-glgimage/SKILL.md) via Codex with ChatGPT login, without an API-key fallback |
 | `/metaplay` | Meta agent play |
 | `/docplay` | Random document polish play (front matter/title/tags/links/rename) |
 | `/authologplay` | Mend one raw autholog piece into garden core text + links + a GLGMAN Universe image |

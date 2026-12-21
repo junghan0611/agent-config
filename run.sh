@@ -1201,6 +1201,13 @@ setup_links() {
     log "extensions/$(basename "$stale"): removed stale entry"
   done
 
+  # Retire only the Gemini image extension link owned by this checkout.
+  local retired_image="$HOME/.pi/agent/extensions/gemini-image-gen.ts"
+  if [ -L "$retired_image" ] && [ "$(readlink -- "$retired_image")" = "$SCRIPT_DIR/pi-extensions/gemini-image-gen.ts" ]; then
+    rm -- "$retired_image"
+    log "extensions/gemini-image-gen.ts: removed retired API link"
+  fi
+
   # Phase 4 migration cleanup — entwurf surface moved to entwurf.
   # Old machines (Oracle etc.) may still have these from pre-migration setups.
   for legacy in delegate.ts delegate-targets.json lib semantic-memory; do

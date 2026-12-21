@@ -1,5 +1,5 @@
 ---
-description: 힣맨(GLGMAN) 유니버스 이미지 생성 — 공통 세계관 + 장면 프롬프트를 합쳐 generate_image 호출
+description: 힣맨(GLGMAN) 유니버스 이미지 생성 — 공통 세계관 + 장면 프롬프트를 합쳐 Codex 내장 image_gen 호출
 ---
 You are generating an image inside the GLGMAN Universe.
 
@@ -14,9 +14,9 @@ Workflow:
    - common world block
    - blank line
    - scene prompt
-5. Never call `generate_image` with the scene prompt alone.
-6. Default path: skill `glg-image` / `gemini-image-gen.mjs` with **`--model lite`** (`gemini-3.1-flash-lite-image`) @ **1K**. Escalate to `--model flash` @ 1K if locks fail; optional grok. No auto-2K/Pro.
-7. Default save: `~/screenshot/YYYYMMDDTHHMMSS--slug__brand_<geminilite|geminiflash|grok>.jpg` (maker tag required).
+5. Never generate a GLGMAN image from the scene prompt alone.
+6. Use the `glg-image` skill: built-in Codex `image_gen` with ChatGPT login only. Never retry or switch rails automatically.
+7. Default save: `~/screenshot/YYYYMMDDTHHMMSS--slug__brand_<maker>.<actual-ext>` (maker tag and actual file format required).
 8. Use the aspect ratio requested by the user. If unspecified, infer the best ratio from the scene.
 9. After generation, return:
    - the saved image path
