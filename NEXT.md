@@ -2,13 +2,25 @@
 
 # RAIL — 현재 좌표
 
-- [x] Cyborg 단일 세션 아카이브와 로컬 BGE-M3 세션·가든 읽기 검수 완료.
-- [x] Oracle 격리본 수신 해시·양축 DB-only 검증·외부 호출 없는 최근 조회 확인.
-- [x] Andenken·agent-config `v2026.12.7` 공개. 관측된 OpenRouter 모델 표기 수정은 Andenken `8a0b5bc`로 푸시(추가 태그 없음).
-- [ ] **로컬 이미지 주석 → Pi 초안** ← CURRENT: `skills/draw/`로 승격. 실제 데스크톱에서 예정 경로 안내 → 저장 → 수동 경로 전달 확인.
-- [ ] **Oracle hosted 검색/기본 경로 전환 및 검색 품질 평가** ← PAUSED: hosted는 GLG 재요청까지, 순위는 운영 검수와 별도.
+- [x] **1. 로컬 후보 검수** — Cyborg JSONL 회수, 세션·가든 조립 후보에서 실제 검색과 발췌 확인.
+- [x] **2. durable v3 읽기 검수** — Andenken `f0e3af1` 푸시, 합성 검증만 완료.
+- [ ] **3. 어제까지의 증분 계약** ← CURRENT: Entwurf 원본 생산 경계와 Andenken 편입·검색 계약 검토, Cyborg 후보 설치 판단.
+- [ ] **4. Oracle DB-only 배포/hosted 검색** ← PAUSED: 명시 요청과 대상별 검증 전에는 실행하지 않는다.
 
-# NOW — 대화 입력 UX
+# NOW — 코디를 멈추지 않는 공용 기억 갱신
+
+- Current: 12/22 후보는 실제 검색에 쓸 수 있지만 기본 경로는 이전 세대다. 기존 v1 durable 스냅샷 1개만 포함했고 새 v3 원본은 아직 없다.
+- Next: [Andenken `f0e3af1`](https://github.com/junghan0611/andenken/commit/f0e3af1eb2b98040deaa8752619980ca3b8e2a51)과 Andenken `NEXT.md`에서 재개한다. Entwurf가 실행 중인 코디의 **완료된 발화만** 안전하게 내보내는 지원 표면을 확인하고, Andenken이 이전 워터마크 이후만 중복 없이 편입하는 계약을 맞춘다. 첫 실제 v3 입력은 명시 승인 후 API-0 읽기·출처·보류·재실행 검증 → 새 소스 핀으로 계획 → 평소 `search-sessions`에서 찾기 순서. 라이브 DB를 직접 열거나 저장 스키마를 우회하는 방식을 대체책으로 쓰지 않는다.
+- 검수 기준: 오늘 갱신 시 **어제 KST 종료까지 완료된 대화**를 코디별로 어디까지 찾는지 증명한다. 오늘 몇 시간치 지연은 허용한다. 보류·출처 불명과 마지막 안전 워터마크를 따로 보고한다. 코디는 종료·재시작하지 않는다. 공용 DB는 선택한 텍스트 청크·벡터·출처와 대응 매니페스트만, SQLite 원본은 분리한다.
+- 별도 결정: [memory-sync](skills/memory-sync/SKILL.md#deploy--one-layout-on-every-machine-glg-2026-12-07)의 검증 세트로 Cyborg 기본 경로를 바꿀지 결정한다. 기존 세트는 설치 검증 성공 후 삭제되는 계약이므로 읽기·쓰기 정지 및 별도 전환 승인 전에는 설치하지 않는다. Oracle로 세션 원본·아카이브·SQLite를 복사하지 않는다. 원격은 별도 승인 시 DB 세트만, hosted 전환은 계속 보류한다.
+
+# RECENT
+
+- 12/22 #7347: Cyborg만 적격 JSONL을 회수(약 696MB 갱신); 아카이브 원본·장부는 worktree가 `484df704`보다 앞섰고 체크포인트·push는 하지 않았다. KST `[09-23, 12-22)`의 최신 적격 SEND는 12/21 18:34였다.
+- #7376/#7494: 세션 57,502개(JSONL 57,396 + 기존 durable 106), 가든 15,407개, 로컬 BGE-M3/1024d. 중복·원본 누락 0, 두 축 실제 검색 및 최근 세션 발췌 통과. Cyborg의 `~/.local/state/andenken/refresh-20261222.*/assembled`에서 해당 영수증과 해시를 대조해 정확한 후보(약 438MiB)를 확인한다. 기본 DB와 Oracle 미변경.
+- #7221/#7289: 가든 추정의 기본 분할과 실제 쓰기 분할이 달라 1,492개로 과대 집계됐다. 실제 쓰기 기준으로 기존 해시와 일치한 1,415개를 제외했으며, 격리 갱신 검수는 통과했다. 추정기 정합 수정은 별도다.
+
+## 보류 — 대화 입력 UX
 
 - Next: [`draw`](skills/draw/SKILL.md)로 창 열기 → 사각형·화살표 → `Save PNG` → 안내받은 경로를 Pi·pi-durable·Claude Code에서 수동 전달할 수 있는지 무해한 이미지로 확인한다. 자동 주입은 하지 않는다.
 - [entwurf#156](https://github.com/junghan0611/entwurf/issues/156): durable에 이미 제출한 프롬프트 **원문 복사**와 붙여넣기 계약을 소비자 측에서 추적한다. `Ctrl+G` **현재 초안 편집**은 별도 동작이다. durable 공개 확장 표면에 editor/terminal 왕복 hook이 노출되면 이 집이 Emacs 연동 정책을 품고, 아니면 Entwurf reference shell에서 action 연결을 검토한다. 화면 스크래핑·라이브 SQLite로 대체하지 않는다.
