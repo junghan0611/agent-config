@@ -118,28 +118,28 @@ function observers(harness, root) {
 	const toolResults = async () => (await transcript()).filter((m) => m.role === "toolResult").map((m) => m.text);
 	/** Live task graph nodes: { id, kind, status, phase, background }. */
 	async function graph() {
-		const state = await harness.taskGraph(context);
-		const nodes = Object.values(state.value.tasks).map((node) => ({
+		const watch = await harness.watchTaskGraph(context);
+		const nodes = Object.values(watch.value.tasks).map((node) => ({
 			id: node.id,
 			kind: node.kind,
 			status: node.state.status,
-			phase: node.state.checkpoint?.phase,
+			phase: node.state.phase,
 			background: node.background,
 		}));
-		state.dispose();
+		await watch.stop();
 		return nodes;
 	}
 	const say = async (text) => (await root.submit({ type: "input", content: text }, context)).wait(context);
 	const inbox = async () => {
-		const view = await root.viewState(context);
+		const view = await root.watch(context);
 		const items = (view.value.docs["pi.inbox"] ?? { items: [] }).items;
-		view.dispose();
+		await view.stop();
 		return items.map((item) => ({ mode: item.mode, text: textOf(item.content ?? "") }));
 	};
 	const live = async () => {
-		const view = await root.viewState(context);
+		const view = await root.watch(context);
 		const run = view.value.docs["pi.live"]?.run;
-		view.dispose();
+		await view.stop();
 		return run !== undefined;
 	};
 	return { transcript, reports, answers, toolResults, graph, say, inbox, live };

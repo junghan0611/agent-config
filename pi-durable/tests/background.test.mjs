@@ -191,7 +191,7 @@ describe("background-bash on the real durable SDK (faux model, synthetic HOME)",
 		assert.ok(out.startMs < 5_000, `start took ${out.startMs}ms`);
 		assert.match(out.result, /^Started background task #\d+\./);
 		assert.deepEqual(out.whileRunning.graph, [
-			{ id: out.id, kind: "agent-config.bash-background", status: "running", background: true },
+			{ id: out.id, kind: "agent-config.bash-background", status: "running", phase: "started", background: true },
 		]);
 		assert.equal(out.whileRunning.live, false); // no run: the root is idle while the command runs
 		assert.equal(out.whileRunning.reports, 0);
@@ -326,9 +326,9 @@ describe("background-bash on the real durable SDK (faux model, synthetic HOME)",
 	it("tool bounds: a timeout outside (0, Node's timer max] and lines < 1 are refused", () => {
 		const out = scenario(sandbox(), "bounds");
 		assert.equal(MAX_TIMEOUT_SECS, 2147483);
-		assert.match(out.hugeTimeout, /\[error\][^]*timeout: must be <= 2147483/);
-		assert.match(out.zeroTimeout, /\[error\][^]*timeout: must be > 0/);
-		assert.match(out.zeroLines, /\[error\][^]*lines: must be >= 1/);
+		assert.match(out.hugeTimeout, /\[error\][^]*timeout: expected <= 2147483/);
+		assert.match(out.zeroTimeout, /\[error\][^]*timeout: expected > 0/);
+		assert.match(out.zeroLines, /\[error\][^]*lines: expected >= 1/);
 		assert.match(out.oneLine, /\n\ntwo$/);
 		assert.equal(out.tasks, 1);
 	});
