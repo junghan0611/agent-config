@@ -786,15 +786,22 @@ update_repos() {
 }
 
 # Narrow deployment through the same Go gate; preserve all other provenance rows.
-setup_build_denotecli() (
-  local staging out="$SKILLS_DIR/.provenance.json" n repo head tree sha
-  staging=$(mktemp -d "$SKILLS_DIR/denotecli/.build.XXXXXX") || return 1
+setup_build_one() (
+  local name=$1 src flags='' staging out="$SKILLS_DIR/.provenance.json" n repo head tree sha
+  case "$name" in
+    denotecli) src="$REPOS/denotecli/denotecli" ;;
+    bibcli)
+      src="$REPOS/zotero-config/bibcli"
+      flags="-X main.version=$(git -C "$REPOS/zotero-config" describe --tags --always --dirty)" || return 1 ;;
+    *) return 2 ;;
+  esac
+  staging=$(mktemp -d "$SKILLS_DIR/$name/.build.XXXXXX") || return 1
   trap 'rm -rf -- "$staging"' EXIT
   GO_BUILD_FAILURES=()
   GO_BUILD_PROVENANCE=()
-  go_build "$REPOS/denotecli/denotecli" "$staging/denotecli" || return 1
+  go_build "$src" "$staging/$name" "$flags" || return 1
   [ "${#GO_BUILD_FAILURES[@]}" -eq 0 ] && [ "${#GO_BUILD_PROVENANCE[@]}" -eq 1 ] || return 1
-  "$staging/denotecli" --version || return 1
+  "$staging/$name" --version || return 1
   IFS='|' read -r n repo head tree sha <<<"${GO_BUILD_PROVENANCE[0]}"
   local input=$out
   if [ ! -e "$out" ]; then
@@ -802,14 +809,14 @@ setup_build_denotecli() (
     input="$staging/empty.json"
   fi
   jq -e --arg arch "$ARCH" --arg device "$(head -n 1 "$HOME/.current-device" 2>/dev/null || echo unknown)" --arg now "$(date -Iseconds)" \
-    --arg repo "$repo" --arg head "$head" --arg tree "$tree" --arg sha "$sha" \
+    --arg name "$name" --arg repo "$repo" --arg head "$head" --arg tree "$tree" --arg sha "$sha" \
     'if (.tools | type) != "object" or (.arch != null and .arch != $arch) then error("incompatible existing provenance") else
       .generated_at=$now | .device=$device | .arch=$arch |
-      .tools.denotecli={repo:$repo,vcs_revision:$head,src_tree:$tree,sha256:$sha} end' \
+      .tools[$name]={repo:$repo,vcs_revision:$head,src_tree:$tree,sha256:$sha} end' \
     "$input" > "$staging/provenance.json" || return 1
-  mv -T -- "$staging/denotecli" "$SKILLS_DIR/denotecli/denotecli" || return 1
+  mv -T -- "$staging/$name" "$SKILLS_DIR/$name/$name" || return 1
   mv -T -- "$staging/provenance.json" "$out" || return 1
-  ok "denotecli installed with provenance"
+  ok "$name installed with provenance"
 )
 
 # --- setup:build — Build all CLI binaries ---
@@ -2182,8 +2189,8 @@ case "${1:-help}" in
   setup:build)
     case "$#:${2:-}" in
       1:) setup_build ;;
-      2:denotecli) setup_build_denotecli ;;
-      *) fail "usage: ./run.sh setup:build [denotecli]"; exit 2 ;;
+      2:denotecli|2:bibcli) setup_build_one "$2" ;;
+      *) fail "usage: ./run.sh setup:build [denotecli|bibcli]"; exit 2 ;;
     esac ;;
   doctor|doctor:bins)
     doctor_bins ;;

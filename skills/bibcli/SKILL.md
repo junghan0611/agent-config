@@ -50,6 +50,10 @@ cache 순서를 지우고, Syncthing은 완성된 `bib/*.bib`만 나른다.
 {baseDir}/bibcli lookup ISBN|제목   # 선택 보조, 타임아웃 가능, 필수 아님
 ```
 
+- `search` matches all query words (AND), ignoring case, across citation key, title, `shorttitle` (including original titles when stored there), author, keywords, date, abstract, and URL.
+- For a Hangul-only query with at least three non-space characters, `search` also matches `title` and `shorttitle` without spaces, ranking those hits after direct matches. This fallback does not apply to shorter, English, or mixed queries.
+- No author alias expansion: search spellings separately (e.g. `하사비스`, `허사비스`, `Hassabis`). English terms cannot match original names or titles missing from the data. On zero hits, try another title, spelling, or spacing, then check the local `.bib` files with `rg` before concluding the item is absent.
+
 ## 2) URL intake — choose the destination first
 
 | User request | Destination and action |
@@ -89,6 +93,8 @@ cd ~/repos/gh/zotero-config
 
 {baseDir}/bibcli show "UNIQUE-KEY" --dir ~/sync/org/resources/bib
 ```
+
+For Zotero `computerProgram` items, omit `language` from the `pin` payload; the example above is not valid for that item type.
 
 **Zotero route in the OpenClaw gateway:** `save`/`pin` use the configured `ZOTERO_TRANSLATION_SERVER` (host TS) and `ZOTERO_BIB_DIR` (the bibliography mount above). Verify that configuration if it is missing; the work tray does not require those variables.
 `server start/stop/restart`는 원격 모드에서 정직하게 거부된다: Translation Server는
