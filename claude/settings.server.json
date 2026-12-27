@@ -22,14 +22,11 @@
       "ExitPlanMode",
       "EnterWorktree",
       "ExitWorktree",
-      "Monitor",
       "NotebookEdit",
       "PushNotification",
       "TaskCreate",
       "TaskGet",
       "TaskList",
-      "TaskOutput",
-      "TaskStop",
       "TaskUpdate"
     ],
     "defaultMode": "bypassPermissions"

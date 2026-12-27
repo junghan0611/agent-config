@@ -31,7 +31,8 @@ When entwurf isn't the path (operator chooses native Claude Code, or the 2026-06
 | `permissions.defaultMode` | `"bypassPermissions"` (read at `pi-extensions/lib/acp/overlay.ts:122` @`48dcc9a`, 2026-10-12) | `"bypassPermissions"` |
 | auto-memory | `autoMemoryEnabled: false` + empty `projects/` tree | same — per-cwd `memory/` kept empty |
 | binary tools (PlanMode / Worktree) | not exposed | deny-listed |
-| external surface tools (AskUserQuestion / Task* / Cron*) | not exposed | deny-listed |
+| external surface tools (Agent / AskUserQuestion / Task list / Cron*) | not exposed | deny-listed |
+| background-command tools (Monitor / TaskOutput / TaskStop) | not exposed | open since 2026-12-27; entwurf stopped denying them too, and its setup removes the ones its install record says it added. One left over from an older agent-config setup is not in that record: delete it from the live file by hand |
 | plugin farm | none | `enabledPlugins` false for all |
 | MCP entwurf bridge | `entwurf-bridge` mounted | `mcp__entwurf-bridge__*` allowed |
 | operator hooks | empty (`hooks: {}`) | `peon-ping` retained (deliberate) |
