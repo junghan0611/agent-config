@@ -201,6 +201,8 @@ def main():
 		run(clean_env(token) if token else None)
 
 	if given and not explicit:
+		if given.startswith("ghs_"):
+			run()  # an App installation token: always a bot, and it cannot ask who it is
 		login = token_login(gh, given)
 		if not login:
 			stop("the token in the environment does not name an account")

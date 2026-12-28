@@ -121,6 +121,7 @@ class GuardTest(unittest.TestCase):
 		self.runs_as(ME, self.mine, "issue", "create", GITHUB_TOKEN="tok:" + CO)
 		self.stops(self.third, "issue", "create", GH_TOKEN="tok:" + CO)
 		self.runs_as("sorge-bot", self.third, "issue", "comment", "1", GH_TOKEN="tok:sorge-bot")
+		self.runs_as("ghs_app", self.third, "issue", "comment", "1", GH_TOKEN="ghs_app")
 		self.runs_as(CO, self.third, "issue", "create", GH_TOKEN="tok:" + CO, CI="true")
 
 	def test_missing_or_wrong_login_stops(self):
