@@ -829,6 +829,20 @@ def test_the_registry_can_be_read_from_two_files():
            used == ["domains.json"])
 
 
+def test_a_clone_in_a_grouping_folder_is_on_the_axis():
+    """~/repos/work/mocon/* was invisible, and a week of company work read as silence."""
+    import tempfile
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        for p in ("top/.git", "group/a/.git", "group/old/b/.git", "x/y/z/deep/.git",
+                  "top/nested/.git", "node_modules/dep/.git", ".cache/c/.git", "group/plain"):
+            (root / p).mkdir(parents=True)
+        (root / "group/loop").symlink_to(root)
+        got = [str(d.relative_to(root)) for d in collect.find_clones(root)]
+        ok("grouping folders are walked, clones are not entered, links do not loop",
+           got == ["group/a", "group/old/b", "top"], str(got))
+
+
 def test_the_registry_reports_both_of_its_gaps():
     """domains.json is the list of repos this axis means to observe. It can disagree with
     the disk in two directions, and each means something different."""
@@ -1486,6 +1500,7 @@ def main() -> int:
               test_query_never_reads_the_clock, test_sort_is_total,
               test_a_snapshot_can_name_itself,
               test_the_registry_can_be_read_from_two_files,
+              test_a_clone_in_a_grouping_folder_is_on_the_axis,
               test_the_registry_reports_both_of_its_gaps,
               test_a_failed_run_leaves_the_last_good_full_alone,
               test_a_full_replaces_its_predecessor_or_leaves_it_alone,

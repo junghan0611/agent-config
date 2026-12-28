@@ -110,7 +110,7 @@ denotecli read <ID> --offset 1 --limit 50           # 특정 노트 본문
 - **gitcli** (v0.2.0+): `repos`는 항상 `[]` (null 아님). `--summary`는 `repos_summary` 키 사용.
 - **denotecli**: `journal`/`datetree`는 데이터 없으면 `null`, `notes_created`/`notes_modified`는 `[]`. 키는 항상 존재. `notes_modified`는 명시적인 `#+hugo_lastmod:`만 신뢰(mtime fallback 없음). 같은 날 만들고 수정된 파일은 `notes_created`에만 들어감(중복 방지).
 - **lifetract**: 건강 데이터 없으면 `{id, date}`만 반환. 나머지 키 생략.
-- **--me 필터**: `~/.config/gitcli/authors` 파일 없으면 경고 출력 후 전체 커밋 반환 (v0.1.1+).
+- **--me 필터**: `~/.config/gitcli/authors` 파일이 없거나 비면 오류로 멈춘다 (v0.5.0+). 파일을 만들고 다시 부른다. `--me`를 빼고 세지 않는다.
 - **timezone**: 서버가 UTC인 경우, KST 새벽(00:00~08:59) 커밋이 UTC 전날로 분류될 수 있음.
 
 ## Repo Groups (gitcli용)
@@ -118,7 +118,7 @@ denotecli read <ID> --offset 1 --limit 50           # 특정 노트 본문
 | 경로 | 성격 | 용도 |
 |------|------|------|
 | `~/repos/gh` | 개인 GitHub (~30 repos) | 개인 프로젝트 |
-| `~/repos/work` | 회사 GitHub (~18 repos) | 업무/연봉협상 |
+| `~/repos/work` | 회사 GitHub (`mocon/` 등 하위 폴더 포함) | 업무/연봉협상 |
 
 `--me` 플래그: `~/.config/gitcli/authors`에 정의된 패턴으로 본인 커밋만 필터.
 

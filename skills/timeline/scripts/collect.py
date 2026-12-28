@@ -310,6 +310,27 @@ def load_registry(files: list[Path] | None = None) -> tuple[dict, list[str]]:
     return out, used
 
 
+REPO_DEPTH = 3   # ~/repos/work/mocon/deprecated/x
+
+
+def find_clones(root: Path, depth: int = REPO_DEPTH) -> list[Path]:
+    """The clones under a root, through plain grouping folders but never inside a clone.
+
+    Reading one level only dropped every company repo the day they moved under
+    ~/repos/work/mocon, and the axis showed those days as quiet. gitcli's DiscoverRepos
+    walks by the same rule. A symlink counts when it is itself a clone and is not descended
+    into otherwise, so a link cannot take the walk out of the root or in a circle."""
+    out: list[Path] = []
+    for d in sorted(root.iterdir()):
+        if not d.is_dir():
+            continue
+        if (d / ".git").exists():
+            out.append(d)
+        elif depth > 1 and not d.is_symlink() and not d.name.startswith(".") and d.name != "node_modules":
+            out += find_clones(d, depth - 1)
+    return out
+
+
 class Repos:
     """Where the clones are, and which domain each repo belongs to.
 
@@ -325,9 +346,7 @@ class Repos:
         for root in ROOTS:
             if not root.is_dir():
                 continue
-            for d in sorted(root.iterdir()):
-                if not (d / ".git").exists():
-                    continue
+            for d in find_clones(root):
                 fid = forge_id_from_remote(
                     _sh(["git", "-C", str(d), "remote", "get-url", "origin"]))
                 if fid:

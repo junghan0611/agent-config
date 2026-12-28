@@ -790,6 +790,7 @@ setup_build_one() (
   local name=$1 src flags='' staging out="$SKILLS_DIR/.provenance.json" n repo head tree sha
   case "$name" in
     denotecli) src="$REPOS/denotecli/denotecli" ;;
+    gitcli) src="$REPOS/gitcli/gitcli" ;;
     bibcli)
       src="$REPOS/zotero-config/bibcli"
       flags="-X main.version=$(git -C "$REPOS/zotero-config" describe --tags --always --dirty)" || return 1 ;;
@@ -2192,8 +2193,8 @@ case "${1:-help}" in
   setup:build)
     case "$#:${2:-}" in
       1:) setup_build ;;
-      2:denotecli|2:bibcli) setup_build_one "$2" ;;
-      *) fail "usage: ./run.sh setup:build [denotecli|bibcli]"; exit 2 ;;
+      2:denotecli|2:bibcli|2:gitcli) setup_build_one "$2" ;;
+      *) fail "usage: ./run.sh setup:build [denotecli|bibcli|gitcli]"; exit 2 ;;
     esac ;;
   doctor|doctor:bins)
     doctor_bins ;;

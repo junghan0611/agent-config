@@ -3,7 +3,7 @@ name: gitcli
 description: "Local git timeline CLI. Query commit history across 50+ repositories. Use when user asks about coding activity, what they worked on, commit history, project timeline, or 'what did I do on [date]'."
 ---
 
-# gitcli v0.4.0 — Local Git Timeline CLI
+# gitcli v0.5.0 — Local Git Timeline CLI
 
 Query commit history across all local git repositories (~/repos/gh, ~/repos/work).
 
@@ -24,6 +24,7 @@ so the two answer a day identically (verified: equal full-sha sets).
 - Each commit carries the **full `sha`** (joins the timeline) plus a short `hash` (for humans).
 - Walks `--all --no-merges`, deduped by sha across clones.
 - Symlinked repos are followed (`~/repos/gh/org` → `~/sync/org` was invisible before v0.4.0).
+- Repos inside plain grouping folders (`~/repos/work/mocon/*`, `~/repos/work/archive/*`, up to 3 levels) are found since v0.5.0; before that they counted as no work. Repos nested inside another repo are not scanned.
 - Unreadable repos are reported in `rejects`, never silently read as "no commits".
 
 ## When to Use
@@ -97,14 +98,14 @@ Output: period, total_commits, active_days, daily[].{date, commits, repos[], hou
 - **기본 경로**: `~/repos/gh,~/repos/work` (둘 다 스캔)
 - **경로 분리**: 개인(`--repos ~/repos/gh`), 회사(`--repos ~/repos/work`)
 - **repos는 항상 `[]`**: 커밋 없는 날도 null 아닌 빈 배열 반환
-- **authors 없으면 경고**: `~/.config/gitcli/authors` 미존재 시 stderr 경고 출력
+- **authors 없으면 `--me`는 멈춘다** (v0.5.0): `~/.config/gitcli/authors`가 없거나 비면 오류로 끝난다. 예전에는 경고만 하고 동료 커밋까지 본인 것으로 셌다. 새 기기에는 아래 파일을 먼저 만든다.
 
 ## Author Config (~/.config/gitcli/authors)
 
 ```
-# 한 줄에 하나, 대소문자 무관 부분 일치
-junghan     # 개인: junghan, junghan0611, Jung Han, junghanacs
-jhkim2      # 회사 계정
+# 한 줄에 하나, 이름·이메일에 대소문자 무관 부분 일치
+junghan
+jhkim2
 ```
 
 ## Repo Groups

@@ -9,7 +9,7 @@ axis, at four depths of the same day:
 | 1 | `journal` | timestamped headings in `~/org/journal/*.org` | `logged` — one per heading |
 | 2 | `agenda` | `~/org/botlog/agenda/*.org` | `stamped` — one per stamp |
 | 3 | `note` | Denote `.org` files under `~/org` | `created`, `modified` — up to two per note |
-| 3 | `git` | every ref (`--all`) in the clones under `~/repos/gh`, `~/repos/work` | `authored` — one per commit |
+| 3 | `git` | every ref (`--all`) in the clones under `~/repos/gh`, `~/repos/work`, grouping folders included (3 levels) | `authored` — one per commit |
 
 The depths are zoom levels on one day, not a priority order. **0 and 1 are records the
 operator made on purpose; 2 and 3 are residue left by artifacts.** A harness that reads
