@@ -9,7 +9,21 @@ Command-line interface for GitHub operations via `gh`.
 
 ## Authentication
 
-Already configured via `GITHUB_PERSONAL_ACCESS_TOKEN` in Claude Code settings.
+`gh` on PATH is this skill's guard (`scripts/gh`, linked to `~/.local/bin/gh`). Use `gh` normally: it picks the account from the **owner of the target repository** and never switches the global active account.
+
+| Target owner | Issues, PRs, comments, releases | Commits and push |
+| --- | --- | --- |
+| `junghan0611` | `junghan0611` | `junghan0611` |
+| `moconembeddedai-collab` (company PoC, private) | `moconembeddedai-collab` | `junghan0611` as collaborator |
+| `MoConLab-platform` (company, matured) | `moconembeddedai-collab` | `junghan0611` |
+
+A write stops with exit 3, before posting, when the owner is not in the table, targets disagree, the folder belongs to the other account (`~/repos/gh/` is personal, `~/repos/work/mocon/` is company), or the stored token answers as someone else. Then:
+
+- Wrong or missing target: add `-R OWNER/REPO`. Create a repository as `OWNER/NAME`, not a bare name.
+- Third-party repository, gist, or a deliberate cross-folder post: ask GLG which account, then `GH_AS=<login> gh ...`. Do not pick it yourself.
+- Do not call the packaged `gh` by absolute path or run `gh auth switch` to get around a stop.
+
+Reads never stop. CI and a bot's own `GH_TOKEN` pass through. If `command -v gh` is not `~/.local/bin/gh`, the guard is not installed on that machine: run `./run.sh setup` in agent-config, or verify the account before writing.
 
 ## Common Operations
 
@@ -82,14 +96,6 @@ gh search repos "keyword" --language rust --sort stars
 ```bash
 gh api notifications --jq '.[:10][] | {reason, title: .subject.title, repo: .repository.full_name, updated_at}'
 ```
-
-### User accounts
-
-The user has two GitHub accounts:
-- **Personal**: junghan0611 - repos in ~/repos/gh/
-- **Work**: jhkim2goqual - repos in ~/repos/work/
-
-Default `gh` auth uses the personal account.
 
 ## BibTeX Export (Offline Reference)
 

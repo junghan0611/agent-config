@@ -211,6 +211,7 @@ Use the `commit` skill before making commits. Use the `tag-release` skill before
   `Author: <model> (<harness>, garden <garden-id>, YYYY-MM-DD) — not GLG direct; review as a separate viewpoint.`
   Include only the posting agent's own garden ID, not the IDs of collaborators or reviewers. If this session has no garden ID, omit that field rather than guessing.
   Optional footer: `Requested by GLG · drafted by <model> (YYYY-MM-DD) · awaiting review.`
+- `gh` picks the GitHub account from the target repository's owner and stops when it is unsure; the company account never writes from `~/repos/gh/`. On a stop, fix `-R` or ask GLG which account; do not bypass it (`ghcli` skill).
 - In GitHub issue, PR and comment bodies, write each paragraph as one line and separate paragraphs with a blank line. Do not hard-wrap at a fill column: browser translation reads every line as its own sentence.
 
 ## Global Commit/Push Safety Rail

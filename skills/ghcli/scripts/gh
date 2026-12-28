@@ -1,0 +1,229 @@
+#!/usr/bin/env python3
+"""gh, with the account chosen by who owns the target repository.
+
+Linked as ~/.local/bin/gh ahead of the packaged gh. Writes stop before any
+request when the account is not certain. GH_AS=<login> states it explicitly.
+"""
+import os
+import re
+import subprocess
+import sys
+
+COMPANY = "moconembeddedai-collab"
+PERSONAL = "junghan0611"
+OWNERS = {"junghan0611": PERSONAL, "moconembeddedai-collab": COMPANY, "moconlab-platform": COMPANY}
+ROOTS = [("repos/gh", PERSONAL), ("repos/work/mocon", COMPANY)]
+LOGINS = {PERSONAL.lower(), COMPANY.lower()}
+
+# Local or account-level commands: never choose for them.
+PASS = {"auth", "config", "alias", "completion", "extension", "extensions", "ext", "help", "version", "search", "status", "browse"}
+READ = {"list", "ls", "view", "status", "diff", "checks", "checkout", "co", "clone", "download", "watch", "verify", "verify-asset", "set-default", "check"}
+# Flags whose value is free text and may itself look like a repository or URL.
+# Short flags that are switches in some commands (-d, -s, -a, -c, -f) stay out:
+# skipping the URL after one would lose the real target.
+TEXT = {"-b", "--body", "-t", "--title", "-n", "--notes", "--comment", "--description", "--homepage", "--body-file",
+	"--notes-file", "--jq", "--template", "--label", "--assignee", "--search", "--json", "--subject"}
+API_VALUE = {"-X", "--method", "-f", "--raw-field", "-F", "--field", "-H", "--header", "--input", "-q", "--jq", "-t", "--template",
+	"--hostname", "--cache", "-p", "--preview"}
+URL = re.compile(r"^(?:https?://)?(?:www\.)?github\.com/([\w.-]+)/([\w.-]+?)(?:\.git)?(?:[/?#].*)?$", re.I)
+SLUG = re.compile(r"^([\w.-]+)/([\w.-]+)$")
+REMOTE = re.compile(r"^(?:ssh://)?(?:[^@/]+@)?(?:https?://)?(?:[^@/]+@)?github(?:-[\w.-]+?)?\.com[:/]([\w.-]+)/([\w.-]+?)(?:\.git)?/?$", re.I)
+
+
+def stop(why):
+	print(f"gh guard: stopped before writing — {why}\n"
+		"Name the repository with -R OWNER/REPO. If GLG has chosen the account, prefix the command with GH_AS=<login>.", file=sys.stderr)
+	sys.exit(3)
+
+
+def real_gh():
+	me = os.path.realpath(__file__)
+	for d in os.environ.get("PATH", "").split(os.pathsep):
+		p = os.path.join(d or ".", "gh")
+		if os.path.isfile(p) and os.access(p, os.X_OK) and os.path.realpath(p) != me:
+			return p
+	print("gh guard: the packaged gh is not on PATH", file=sys.stderr)
+	sys.exit(127)
+
+
+def repo_value(v):
+	"""Owner of a -R / GH_REPO value; a host other than github.com is not ours."""
+	m = URL.match(v) or REMOTE.match(v) or SLUG.match(v)
+	return m.group(1) if m else "?" + v
+
+
+def flag_values(args, names):
+	out, i = [], 0
+	while i < len(args):
+		a = args[i]
+		if a in names and i + 1 < len(args):
+			out.append(args[i + 1])
+			i += 2
+			continue
+		for n in names:
+			if n.startswith("--") and a.startswith(n + "="):
+				out.append(a[len(n) + 1:])
+			elif not n.startswith("--") and a.startswith(n) and not a.startswith("--") and len(a) > 2:
+				out.append(a[2:].removeprefix("="))
+		i += 2 if a in TEXT else 1
+	return out
+
+
+def cwd_owners():
+	r = subprocess.run(["git", "config", "--get-regexp", r"^remote\..*\.url$"], capture_output=True, text=True)
+	owners = []
+	for line in r.stdout.splitlines():
+		m = REMOTE.match(line.split(" ", 1)[1])
+		if m:
+			owners.append(m.group(1))
+	return owners
+
+
+def api_parse(args):
+	method, body, endpoint, fields, i = None, False, None, [], 0
+	while i < len(args):
+		a = args[i]
+		name, eq, val = a.partition("=") if a.startswith("--") else (a, "", "")
+		if not a.startswith("--") and a.startswith("-") and len(a) > 2 and a[:2] in API_VALUE:
+			name, eq, val = a[:2], "=", a[2:].removeprefix("=")
+		if name in API_VALUE:
+			if not eq:
+				i += 1
+				val = args[i] if i < len(args) else ""
+			if name in ("-X", "--method"):
+				method = val.upper()
+			if name in ("-f", "--raw-field", "-F", "--field", "--input"):
+				body = True
+				fields.append((name, val))
+		elif not a.startswith("-") and endpoint is None:
+			endpoint = a
+		i += 1
+	return method or ("POST" if body else "GET"), endpoint or "", fields
+
+
+def classify(args):
+	"""-> (is_write, owners, is_api)"""
+	env_repo = os.environ.get("GH_REPO")
+	host = flag_values(args, {"--hostname"}) or ([os.environ["GH_HOST"]] if os.environ.get("GH_HOST") else [])
+	foreign = ["?" + h for h in host if h != "github.com"]
+	if args[0] == "api":
+		method, ep, fields = api_parse(args[1:])
+		ep = re.sub(r"^https://api\.github\.com", "", ep).strip("/")
+		if ep.split("?")[0] == "graphql":
+			# A query read from a file cannot be seen here, so it counts as a write.
+			write = any(n == "--input" or re.search(r"\bmutation\b", v) or v.startswith("query=@") for n, v in fields)
+			return write, foreign, True
+		write = method not in ("GET", "HEAD")
+		m = re.match(r"(?:repos|orgs)/([^/?]+)", ep)
+		if not m:
+			return write, foreign, True
+		if m.group(1) in ("{owner}", ":owner"):
+			return write, foreign + ([repo_value(env_repo)] if env_repo else cwd_owners()), True
+		return write, foreign + [m.group(1)], True
+	# Flags may come before the subcommand: gh issue -R o/r create
+	sub, i = "", 1
+	while i < len(args) and not sub:
+		if args[i] in ("-R", "--repo"):
+			i += 1
+		elif not args[i].startswith("-"):
+			sub = args[i]
+		i += 1
+	helping = any(a in ("--help", "-h") for a in args[1:2]) or "--help" in args or not sub
+	write = not helping and sub not in READ
+	named = [repo_value(v) for v in flag_values(args[1:], {"-R", "--repo"})]
+	rest, i = args[1:], 0
+	while i < len(rest):
+		a = rest[i]
+		if a in TEXT or a in ("-R", "--repo"):
+			i += 2
+			continue
+		m = URL.match(a)
+		if not m and (args[0] == "repo" or sub == "transfer"):
+			m = SLUG.match(a)
+		if m:
+			named.append(m.group(1))
+		i += 1
+	if args[0] == "repo" and sub in ("create", "new") and not named:
+		return write, foreign, False  # a bare name would land on whichever account is active
+	if args[0] in ("gist", "ssh-key", "gpg-key", "project", "org"):
+		return write, foreign + named, False
+	if not named:
+		named = [repo_value(env_repo)] if env_repo else cwd_owners()
+	return write, foreign + named, False
+
+
+def root_account():
+	here = os.path.realpath(os.getcwd())
+	for rel, login in ROOTS:
+		root = os.path.realpath(os.path.join(os.path.expanduser("~"), rel))
+		if here == root or here.startswith(root + os.sep):
+			return login
+	return None
+
+
+def clean_env(token=None):
+	env = {k: v for k, v in os.environ.items() if k not in ("GH_TOKEN", "GITHUB_TOKEN", "GH_AS")}
+	if token:
+		env["GH_TOKEN"] = token
+	return env
+
+
+def stored_token(gh, login):
+	r = subprocess.run([gh, "auth", "token", "-h", "github.com", "-u", login], capture_output=True, text=True, env=clean_env())
+	return r.stdout.strip() if r.returncode == 0 else ""
+
+
+def token_login(gh, token):
+	env = clean_env(token)
+	env.pop("GH_HOST", None)
+	r = subprocess.run([gh, "api", "user", "--jq", ".login"], capture_output=True, text=True, env=env)
+	return r.stdout.strip() if r.returncode == 0 else ""
+
+
+def main():
+	args, gh = sys.argv[1:], real_gh()
+
+	def run(env=None):
+		os.execve(gh, [gh, *args], dict(os.environ) if env is None else env)
+
+	if not args or args[0].startswith("-") or args[0] in PASS or os.environ.get("CI") in ("true", "1"):
+		run()
+	write, owners, _ = classify(args)
+	accounts = {OWNERS.get(o.lower()) for o in owners}
+	chosen = accounts.pop() if len(accounts) == 1 else None
+	given = os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN")
+	explicit = os.environ.get("GH_AS")
+
+	if not write:
+		if given:
+			run()
+		token = stored_token(gh, explicit or chosen) if (explicit or chosen) else ""
+		run(clean_env(token) if token else None)
+
+	if given and not explicit:
+		login = token_login(gh, given)
+		if not login:
+			stop("the token in the environment does not name an account")
+		if login.lower() not in LOGINS:
+			run()  # a bot posting as itself
+	if any(o.startswith("?") for o in owners):
+		stop("the target is not a github.com OWNER/REPO")
+	if not explicit:
+		if not chosen:
+			names = ", ".join(sorted(set(owners))) or "no repository"
+			stop(f"no single account is set for the target ({names})")
+		root = root_account()
+		if root and root != chosen:
+			stop(f"this folder belongs to {root}, but the target needs {chosen}")
+	want = explicit or chosen
+	token = stored_token(gh, want)
+	if not token:
+		stop(f"{want} is not logged in on this machine")
+	login = token_login(gh, token)
+	if login.lower() != want.lower():
+		stop(f"the stored token for {want} answers as {login or 'nobody'}")
+	run(clean_env(token))
+
+
+if __name__ == "__main__":
+	main()

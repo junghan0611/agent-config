@@ -1316,6 +1316,8 @@ setup_links() {
       ensure_link "$src" "$dst"
     fi
   done
+  # gh: 대상 리포 소유자로 계정을 고르는 가드. 원래 gh보다 PATH에서 앞선다.
+  ensure_link "$SKILLS_DIR/ghcli/scripts/gh" "$HOME/.local/bin/gh"
   # dictcli PATH 심링크가 남아있으면 제거 (심링크에 write하면 바이너리 파괴)
   [ -e "$HOME/.local/bin/dictcli" ] && rm -f "$HOME/.local/bin/dictcli" && log "dictcli: removed from PATH (skill-only)"
   # gog: managed globally by nixos-config (upstream go install → ~/.local/bin/gog).
@@ -2085,6 +2087,7 @@ Usage: ./run.sh <command> [args]
   test:unit                   유닛 테스트 (API 불필요) — andenken 위임
   test:integration            통합 테스트 (API 필요) — andenken 위임
   test:search "q"             라이브 검색 테스트 — andenken 위임
+  test:gh-guard               gh 계정 가드 회귀 — 가짜 gh·합성 HOME (네트워크 없음)
   test:gate                   decision-gate lint (픽스처 + 있으면 실물; API 불필요)
   test:decision-gate          decision-gate 익스텐션 회귀 — #24 G2 + 실물 pi 로드 스모크 (API 불필요)
   test:goal                   goal continuation·도구 노출 회귀 + 격리 실물 pi RPC (API 불필요)
@@ -2212,6 +2215,8 @@ case "${1:-help}" in
     update_repos ;;
 
   # === this house (not andenken) ===
+  test:gh-guard)
+    python3 "$SCRIPT_DIR/tests/test-gh-guard.py" ;;
   test:gate)
     python3 "$SCRIPT_DIR/pi-extensions/decision-gate/test_gate_lint.py" ;;
   test:decision-gate)
