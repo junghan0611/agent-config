@@ -25,6 +25,13 @@
 - Next: [`draw`](skills/draw/SKILL.md)로 창 열기 → 사각형·화살표 → `Save PNG` → 안내받은 경로를 Pi·pi-durable·Claude Code에서 수동 전달할 수 있는지 무해한 이미지로 확인한다. 자동 주입은 하지 않는다.
 - [entwurf#156](https://github.com/junghan0611/entwurf/issues/156): durable에 이미 제출한 프롬프트 **원문 복사**와 붙여넣기 계약을 소비자 측에서 추적한다. `Ctrl+G` **현재 초안 편집**은 별도 동작이다. durable 공개 확장 표면에 editor/terminal 왕복 hook이 노출되면 이 집이 Emacs 연동 정책을 품고, 아니면 Entwurf reference shell에서 action 연결을 검토한다. 화면 스크래핑·라이브 SQLite로 대체하지 않는다.
 
+## 12/28 — Pi·pi-durable에도 M365 연결
+
+- Current: Claude와 Codex는 회사 M365(메일·일정·Teams·SharePoint)에 연결되지만 Pi와 pi-durable은 연결고리가 없다(GLG 확인, 12/27). Claude 커넥터의 허용 권한 목록 조회는 Cyborg에서 성공했다. GLG 방침: **줄 거면 모든 하네스에 똑같이 준다.**
+- Next: GLG가 12/28에 회사 담당자에게 Pi용 M365 MCP 연결을 요청한다. 요청할 것은 앱 등록(사용자 위임 권한, 로컬 로그인용 redirect)과 관리자 동의다. 권한 범위는 Claude 커넥터의 `get_granted_scopes` 결과를 기준으로 맞춘다. 회사명·테넌트 ID·권한 원문은 이 공개 저장소에 적지 않는다.
+- 승인 뒤: 사용할 MCP 서버와 Pi·pi-durable 쪽 MCP/OAuth 지원을 확인한다(둘 다 미확인). 읽기 1건 → 두 런타임에서 같은 결과 확인 순서로 붙인다. 발송·수정·삭제는 GLG의 건별 승인이 있을 때만 한다.
+- 그때까지 `m365-web` 스킬을 내리지 않는다. Pi에서 조회가 되고 EML/MSG 첨부 회수와 reference 인입의 대체 경로가 확인되면 축소나 제거를 다시 판단한다.
+
 ## 보류 — Entwurf 0.80.0 출하 후 토큰 노출 재발 방지
 
 - GLG가 반복 노출을 보고했다. 전달받은 실패 방식: tmux 환경을 `grep '^PI_'`로 걸러도 값까지 출력된다. 이쪽에서 값·로그를 다시 열어 확인하지 않는다.
