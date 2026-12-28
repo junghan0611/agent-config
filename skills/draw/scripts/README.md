@@ -18,7 +18,7 @@ With Node and an existing Playwright install:
 
 ```bash
 EDGE_BIN="$(command -v microsoft-edge)" \
-PLAYWRIGHT_MODULE="$HOME/repos/3rd/outlook-access/node_modules/playwright" \
+PLAYWRIGHT_MODULE="/path/to/node_modules/playwright" \
 node skills/draw/scripts/test.cjs
 ```
 

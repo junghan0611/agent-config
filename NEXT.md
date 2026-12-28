@@ -27,10 +27,8 @@
 
 ## 12/28 — Pi·pi-durable에도 M365 연결
 
-- Current: Claude와 Codex는 회사 M365(메일·일정·Teams·SharePoint)에 연결되지만 Pi와 pi-durable은 연결고리가 없다(GLG 확인, 12/27). Claude 커넥터의 허용 권한 목록 조회는 Cyborg에서 성공했다. GLG 방침: **줄 거면 모든 하네스에 똑같이 준다.**
-- Next: GLG가 12/28에 회사 담당자에게 Pi용 M365 MCP 연결을 요청한다. 요청할 것은 앱 등록(사용자 위임 권한, 로컬 로그인용 redirect)과 관리자 동의다. 권한 범위는 Claude 커넥터의 `get_granted_scopes` 결과를 기준으로 맞춘다. 회사명·테넌트 ID·권한 원문은 이 공개 저장소에 적지 않는다.
-- 승인 뒤: 사용할 MCP 서버와 Pi·pi-durable 쪽 MCP/OAuth 지원을 확인한다(둘 다 미확인). 읽기 1건 → 두 런타임에서 같은 결과 확인 순서로 붙인다. 발송·수정·삭제는 GLG의 건별 승인이 있을 때만 한다.
-- 그때까지 `m365-web` 스킬을 내리지 않는다. Pi에서 조회가 되고 EML/MSG 첨부 회수와 reference 인입의 대체 경로가 확인되면 축소나 제거를 다시 판단한다.
+- Current: 관리자 승인 PnP [`m365`](skills/m365/SKILL.md)로 전환했다. Cyborg 일반 셸의 업무 읽기와 MIME export는 확인됐고, pi-durable 내부 셸에서는 CLI v12.0.0과 계정 연결까지 확인했다. 일반 Pi와 두 하네스의 실제 읽기 검수는 남았다. 최종 Entra 승인 내역은 내부 기록에 둔다.
+- Next: [Oracle 적용 절차](docs/microsoft-365.md#oracle-over-ssh)로 CLI·스킬 링크·호스트별 사람 로그인을 검수한다. Oracle SSH에서는 Node·pnpm·Pi·Entwurf와 Secret Service가 보였고 `m365` 실행 파일과 스킬 링크는 없었다. 두 하네스에서 각각 좁은 읽기를 확인한다. Flow·공유 사서함/일정·쓰기·Planner 및 Codex·Claude 커넥터 통일은 이번 적용 범위 밖이다.
 
 ## 보류 — Entwurf 0.80.0 출하 후 토큰 노출 재발 방지
 

@@ -89,9 +89,9 @@ Local Pi lifecycle, provider and TUI hands — `background-bash`, `review`, `goa
 
 ### Skills ([`skills/`](skills/))
 
-50 skills (the list below names all 50). Machine-local untracked symlinks such as `butlercli` are not part of that count; the `*/` glob is not a repository inventory. Categories: data access (denotecli, bibcli, gitcli, lifetract, gogcli, ghcli, day-query, timeline), agent memory (session-recap, dictcli, semantic-memory, memory-sync, improve-agent), writing (botlog, botment, agenda, punchout, autholog-mend), communication (dm, slack-latest, m365-web, jiracli, telegram), work workbench (plane, monova — full-only link to a locally supplied private skill), web/media (brave-search, exa-search, browser-tools, youtube-transcript, medium-extractor, summarize, transcribe), release hygiene (commit, tag-release, next-handoff), reasoning (logickocli, subtract, evidence-closure), diagrams and markup (system-diagram — coordinate-free local authoring, draw — local image annotation), entwurf (entwurf-peek), cross-repo care (sorge — linked, owned by its own repo), harness wrappers (command-recall, command-glgimage — for harnesses with no custom-command surface), harness bench (harness-bench), tools (emacs, tmux, diskspace, cloudflare — drives the installed official `cf` and `wrangler`, keeps only `cf-doctor` for token coverage, quota).
+50 skills (the list below names all 50). Machine-local untracked symlinks such as `butlercli` are not part of that count; the `*/` glob is not a repository inventory. Categories: data access (denotecli, bibcli, gitcli, lifetract, gogcli, ghcli, day-query, timeline), agent memory (session-recap, dictcli, semantic-memory, memory-sync, improve-agent), writing (botlog, botment, agenda, punchout, autholog-mend), communication (dm, slack-latest, m365, jiracli, telegram), work workbench (plane, monova — full-only link to a locally supplied private skill), web/media (brave-search, exa-search, browser-tools, youtube-transcript, medium-extractor, summarize, transcribe), release hygiene (commit, tag-release, next-handoff), reasoning (logickocli, subtract, evidence-closure), diagrams and markup (system-diagram — coordinate-free local authoring, draw — local image annotation), entwurf (entwurf-peek), cross-repo care (sorge — linked, owned by its own repo), harness wrappers (command-recall, command-glgimage — for harnesses with no custom-command surface), harness bench (harness-bench), tools (emacs, tmux, diskspace, cloudflare — drives the installed official `cf` and `wrangler`, keeps only `cf-doctor` for token coverage, quota).
 
-Microsoft 365 uses the [m365-web skill](docs/microsoft-365.md) with third-party web-session CLIs.
+For Microsoft 365, see the [approved PnP CLI rollout and machine setup](docs/microsoft-365.md).
 
 Linked skills (`sorge`, `monova`), binary skills and their provenance gate, and the skill doc principle: [docs/skills.md](docs/skills.md).
 
@@ -119,7 +119,7 @@ Linked skills (`sorge`, `monova`), binary skills and their provenance gate, and 
 git clone https://github.com/junghan0611/agent-config.git
 cd agent-config
 ./run.sh setup    # default profile core: link only the portable skills into Pi / Entwurf Claude / Claude Code
-# ./run.sh setup --profile work            # core + company tools (jiracli, slack-latest, m365-web, plane)
+# ./run.sh setup --profile work            # core + company tools (jiracli, slack-latest, m365, plane)
 # ./run.sh setup --profile core --with net,memory   # + web-search keys / andenken memory skills
 # ./run.sh setup --profile full            # the operator's own machines: CLIs + links + settings merges + dependencies
 ./run.sh env      # verify: system, API keys, links, binaries, memory index
