@@ -22,11 +22,21 @@ Keep credentials, tenant configuration, and workplace content out of this public
 
 ## Oracle over SSH
 
-The 2026-12-28 SSH check found Node `v24.22.3`, `pnpm`, `pi`, and `entwurf` on Oracle. The SSH account had a user D-Bus session with Secret Service visible. The `m365` executable and skill link were absent. Login and harness access to that credential store still need live verification.
+On 2026-12-28 the operator successfully signed in from Oracle using this one line **in the already provisioned work environment**:
+
+```bash
+m365 login --authType password
+```
+
+This is an observed Oracle procedure, not a general login default. It requires the approved Entra app and tenant to be configured, the required work-account inputs to be supplied by the approved local setup, and company policy to permit password authentication for that account and operation. The bare command does not provision those inputs. Run it yourself in the Oracle terminal under the same Unix user as the harness; do not put credentials in command-line examples, shared logs, or agent messages. If sign-in requires MFA or is blocked by Conditional Access, stop and use an administrator-approved interactive method; do not weaken policy or copy a login session. [PnP sign-in options](https://pnp.github.io/cli-microsoft365/cmd/login/) · [PnP v12 credential store](https://pnp.github.io/cli-microsoft365/v12-upgrade-guidance/)
+
+Oracle pi-durable resolved CLI v12.0.0 and the skill link, and verified Graph `/me` and an Inbox ID-only query without printing identifiers. The operator separately reported a successful native Pi read of messages and a shared image in one Teams chat, bounded to one KST day. These are different read checks; they do not establish channel access or feature parity in both harnesses.
+
+### If the host is not yet provisioned
 
 1. Make the `m365` CLI available to the Unix user that owns the Pi and pi-durable sessions. Use the host's package deployment when it manages global tools. For a user-managed pnpm environment, the tested Cyborg version can be installed with `pnpm add --global @pnp/cli-microsoft365@12.0.0`. Check `command -v m365` and `m365 version` in the login shell and in the shell that starts each harness.
 2. Once Oracle has this revision of `agent-config`, run `./run.sh setup:links --profile work` from the checkout to expose the work-tier skill. Verify `~/.pi/agent/skills/pi-skills/m365/SKILL.md` and confirm `m365` appears in each harness's skill discovery. The setup profile links the skill and the CLI is installed by the host or user package workflow.
-3. Check `m365 login --help` on Oracle for `deviceCode`, `browser`, `--appId` and `--tenant`. The operator starts an interactive login from their Oracle terminal as the account that runs the harness. If the tenant allows device code, keep that terminal open and complete it in an approved work browser on another device. Use a company-approved MFA method if prompted. Reuse the existing app and tenant IDs from internal records. If Conditional Access blocks device code, confirm the approved interactive sign-in route with the administrator before continuing. Keep the code, account details and credential material out of agent messages and logs. [PnP v12 credential store](https://pnp.github.io/cli-microsoft365/v12-upgrade-guidance/)
+3. Reuse the existing approved app and tenant. If the IDs are needed, check internal setup records or Microsoft Entra admin center → **App registrations** → the approved app → **Overview** for **Application (client) ID** and **Directory (tenant) ID**. Do not use an Object ID. If the administrator and tenant permit device-code login, start it yourself from the Oracle terminal and complete it in an approved work browser. If that route is blocked, confirm the approved browser or other interactive route with the administrator. Keep device codes, account details, and credential material out of agent messages and logs.
 
    ```bash
    m365 login --authType deviceCode --appId '<client-id>' --tenant '<tenant-id>'

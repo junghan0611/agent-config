@@ -28,7 +28,7 @@
 ## 12/28 — Pi·pi-durable에도 M365 연결
 
 - Current: 관리자 승인 PnP [`m365`](skills/m365/SKILL.md)로 전환했다. Cyborg 일반 셸의 업무 읽기와 MIME export는 확인됐고, pi-durable 내부 셸에서는 CLI v12.0.0과 계정 연결까지 확인했다. 일반 Pi와 두 하네스의 실제 읽기 검수는 남았다. 최종 Entra 승인 내역은 내부 기록에 둔다.
-- Next: [Oracle 적용 절차](docs/microsoft-365.md#oracle-over-ssh)로 CLI·스킬 링크·호스트별 사람 로그인을 검수한다. Oracle SSH에서는 Node·pnpm·Pi·Entwurf와 Secret Service가 보였고 `m365` 실행 파일과 스킬 링크는 없었다. 두 하네스에서 각각 좁은 읽기를 확인한다. Flow·공유 사서함/일정·쓰기·Planner 및 Codex·Claude 커넥터 통일은 이번 적용 범위 밖이다.
+- Next: [Oracle 적용 절차](docs/microsoft-365.md#oracle-over-ssh)의 12/28 실측처럼 GLG가 사전 설정된 환경에서 직접 로그인했다. Oracle pi-durable의 Graph 계정·Inbox ID 조회가 통과했고, 일반 Pi는 하루 범위의 Teams 채팅 한 곳에서 메시지와 공유 이미지 읽기 성공을 보고했다. 서로 다른 경로의 확인이며 전체 기능 동등성은 아니다. Cyborg 두 하네스의 업무 읽기와 필요한 Oracle 교차 조회를 확인한다. Flow·공유 사서함/일정·쓰기·Planner 및 Codex·Claude 커넥터 통일은 이번 적용 범위 밖이다.
 
 ## 보류 — Entwurf 0.80.0 출하 후 토큰 노출 재발 방지
 
