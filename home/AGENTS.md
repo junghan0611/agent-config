@@ -206,7 +206,7 @@ Use the `commit` skill before making commits. Use the `tag-release` skill before
 - Keep commit logs clean: no “Generated with Claude” and no `Co-Authored-By` trailer.
 - Record the work device (`~/.current-device`) and the garden IDs already known to have participated in a plain commit-body sentence; follow the `commit` skill's format. This preserves responsibility, gratitude, and a path back to the conversations. No model names, participant lookups, or completeness requirement.
 - Agent may create commits only under the active commit workflow. GLG decides whether and when to push; an agent may execute the push only when GLG explicitly requests it in the current session. A commit request alone never implies push, so several commits may be batched before one timeline entry.
-- After a requested push succeeds, stamp the agenda as required by the commit/release skill.
+- After a requested push succeeds, use the shared agenda entry point documented in the [agenda skill](https://github.com/junghan0611/agent-config/tree/main/skills/agenda). Dedicated bot agendas keep their explicit targets; never pick the first match or set `AGENDA_FILE` globally.
 - When writing GitHub issues or comments, label authorship at the top so reviewers know the perspective (agent draft ≠ GLG’s own voice). Short form:
   `Author: <model> (<harness>, garden <garden-id>, YYYY-MM-DD) — not GLG direct; review as a separate viewpoint.`
   Include only the posting agent's own garden ID, not the IDs of collaborators or reviewers. If this session has no garden ID, omit that field rather than guessing.

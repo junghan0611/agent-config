@@ -46,7 +46,7 @@ Create a git commit for the current changes using a concise Conventional Commits
 
 ## Post-push — agenda stamp (required when the `agenda` skill is installed)
 
-Skip the stamp if `agenda-stamp.sh` is not found at either path in step 2; report the skip in one line. Do not look elsewhere or create the script.
+Skip the stamp if `agenda-stamp-shared.sh` is not found at either path in step 2; report the skip in one line. Do not look elsewhere or create the script.
 
 The commit is the agent's job; **the user decides whether and when to push**. An explicit push request
 authorizes the agent to execute it. Never infer push from a commit request alone. Once a requested
@@ -63,11 +63,8 @@ SHA=$(git rev-parse --short HEAD)
 MSG=$(git log -1 --pretty=%s)
 
 # 2. Agenda stamp (with commit link)
-SCRIPT="$HOME/.pi/agent/skills/pi-skills/agenda/scripts/agenda-stamp.sh"
-[ -x "$SCRIPT" ] || SCRIPT="$HOME/.claude/skills/agenda/scripts/agenda-stamp.sh"  # per-harness fallback
-if [ "$(<"$HOME/.current-device")" = oracle ]; then
-  export AGENDA_FILE="$HOME/org/botlog/agenda/20260227T160847--agent-agenda__agenda_oracle.org"
-fi
+SCRIPT="$HOME/.pi/agent/skills/pi-skills/agenda/scripts/agenda-stamp-shared.sh"
+[ -x "$SCRIPT" ] || SCRIPT="$HOME/.claude/skills/agenda/scripts/agenda-stamp-shared.sh"  # per-harness fallback
 "$SCRIPT" \
   "${REPO_NAME}: ${MSG} [[${REPO_URL}/commit/${SHA}][${SHA}]]" \
   "pi:commit:${REPO_TAG}"

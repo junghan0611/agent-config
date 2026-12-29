@@ -27,17 +27,17 @@ Do not confuse these two surfaces.
 
 ```bash
 # title only + body (most common)
-{baseDir}/scripts/agenda-stamp.sh "title" --body "body text
+{baseDir}/scripts/agenda-stamp-shared.sh "title" --body "body text
 multiline ok"
 
 # with tags, auto-device
-{baseDir}/scripts/agenda-stamp.sh "title" "tag1:tag2" --body "body text"
+{baseDir}/scripts/agenda-stamp-shared.sh "title" "tag1:tag2" --body "body text"
 
 # with tags + explicit auto-device placeholder
-{baseDir}/scripts/agenda-stamp.sh "title" "tag1:tag2" "" --body "body text"
+{baseDir}/scripts/agenda-stamp-shared.sh "title" "tag1:tag2" "" --body "body text"
 
 # with body file
-{baseDir}/scripts/agenda-stamp.sh "title" "tag1:tag2" --body-file /tmp/body.txt
+{baseDir}/scripts/agenda-stamp-shared.sh "title" "tag1:tag2" --body-file /tmp/body.txt
 ```
 
 | Param | Pos | Required | Description |
@@ -55,9 +55,9 @@ Do **not** assume `tags` and `device` must be present before `--body` or `--body
 These are all valid:
 
 ```bash
-agenda-stamp.sh "title" --body "text"
-agenda-stamp.sh "title" "pi:commit" --body "text"
-agenda-stamp.sh "title" "pi:commit" "oracle" --body "text"
+agenda-stamp-shared.sh "title" --body "text"
+agenda-stamp-shared.sh "title" "pi:commit" --body "text"
+agenda-stamp-shared.sh "title" "pi:commit" "oracle" --body "text"
 ```
 
 ## When to Stamp
@@ -116,7 +116,7 @@ A "near-miss" stamp is worse than no stamp. Underlying environment issues (path 
 
 ## One device, two agenda files
 
-Oracle has two agenda files. Set `AGENDA_FILE` explicitly for stamps on this device:
+Oracle has two agenda files. Use `agenda-stamp-shared.sh` for ordinary stamps; it selects the shared file for that invocation only. The raw writer rejects ambiguous discovery:
 
 | File | Who stamps there |
 |---|---|

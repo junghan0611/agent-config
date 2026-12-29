@@ -109,15 +109,12 @@ Backfill a tag that was pushed without a release (same extraction, no new tag):
 gh release create "$OLDTAG" --title "$TITLE" --notes-file "$NOTES" --latest=false
 ```
 
-Stamp after successful remote push — only if the `agenda` skill is installed (`agenda-stamp.sh` exists at one of the two paths below); otherwise skip and say so in one line:
+Stamp after successful remote push — only if the `agenda` skill is installed (`agenda-stamp-shared.sh` exists at one of the two paths below); otherwise skip and say so in one line:
 
 ```bash
-SCRIPT="$HOME/.pi/agent/skills/pi-skills/agenda/scripts/agenda-stamp.sh"; [ -x "$SCRIPT" ] || SCRIPT="$HOME/.claude/skills/agenda/scripts/agenda-stamp.sh"
+SCRIPT="$HOME/.pi/agent/skills/pi-skills/agenda/scripts/agenda-stamp-shared.sh"; [ -x "$SCRIPT" ] || SCRIPT="$HOME/.claude/skills/agenda/scripts/agenda-stamp-shared.sh"
 REPO=$(basename "$(git remote get-url origin)" .git); RTAG=$(echo "$REPO" | sed 's/[-.]//g')
 URL=$(git remote get-url origin | sed -E 's|git@github(-[a-z]+)?\.com:|https://github.com/|;s|\.git$||')
-if [ "$(<"$HOME/.current-device")" = oracle ]; then
-  export AGENDA_FILE="$HOME/org/botlog/agenda/20260227T160847--agent-agenda__agenda_oracle.org"
-fi
 "$SCRIPT" "${REPO}: tag ${TAG} [[${URL}/releases/tag/${TAG}][${TAG}]]" "pi:release:${RTAG}"
 ```
 

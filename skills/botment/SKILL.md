@@ -135,7 +135,7 @@ bash {baseDir}/scripts/botment.sh reply Entwurf "<comment_id>" "<page_url>" "답
 ### Step 4: 어젠다 스탬프 (선택)
 
 ```bash
-{skillsDir}/agenda/scripts/agenda-stamp.sh "봇멘트 3건 답변 (20260327T100239 외)" "botment"
+{skillsDir}/agenda/scripts/agenda-stamp-shared.sh "봇멘트 3건 답변 (20260327T100239 외)" "botment"
 ```
 
 ## 주의사항

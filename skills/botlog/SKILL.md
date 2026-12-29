@@ -15,7 +15,7 @@ user_invocable: true
 | `agent-denote-add-link(ID, TARGET-ID, DESC)` | `ec '(agent-denote-add-link "ID" "TARGET-ID" "link description")'` |
 | New ID (Creation gate below) | `TS=$(TZ='Asia/Seoul' date '+%Y%m%dT%H%M%S')` |
 | New filename | botlog: `~/org/botlog/${TS}--§repo-slug__botlog_tag1_tag2.org`; llmlog: `~/org/llmlog/${TS}--slug__llmlog_tag1_tag2.org` |
-| Agenda stamp (`agenda` skill) | `{skillsDir}/agenda/scripts/agenda-stamp.sh "botlog: §repo steward update — ..." "botlog:tag"` |
+| Agenda stamp (`agenda` skill) | `{skillsDir}/agenda/scripts/agenda-stamp-shared.sh "botlog: §repo steward update — ..." "botlog:tag"` |
 | ⚠ Stamp failure after reasonable retries | **STOP & report**; never substitute Write/Edit/heredoc on `~/org/botlog/agenda/` (Single Writer Rule) |
 | History author | GLG: `@junghan`; agent: `@mitsein/<model>` with **model-with-version** (e.g. `sonnet5`, `grok-4.5`) |
 | Model source | Read live `PI_MODEL` / `PI_AGENT_ID`; **never invent**; harness-only `pi` is insufficient |
