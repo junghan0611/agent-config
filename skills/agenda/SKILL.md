@@ -85,7 +85,7 @@ from: pi@thinkpad
 ## Single Writer Rule (CRITICAL)
 
 `agenda-stamp.sh` is the **only authorized writer** for `~/org/botlog/agenda/`.
-It requires `flock` with `-n` and `-E` support (e.g. util-linux). `agenda-busy` (exit 75) means no entry was written; retry only the stamp later, not an already successful push or release. The lock covers updated writers sharing one local lock file, not interrupted writes or writers using a different lock.
+It requires `flock` with `-n` and `-E` support (e.g. util-linux). `agenda-busy` (exit 75) means no entry was written; retry only the stamp later, not an already successful push or release. The lock covers updated writers sharing one local lock file. The writer stages the complete file beside the target before replacing it. If discovery reports `agenda-ambiguous`, specify the intended `AGENDA_FILE`. `agenda-written` means the entry was saved but stdout could not report it. For any other error or missing receipt, inspect the intended file before retrying; stop if the outcome remains unclear.
 The reverse-datetree insertion (year/month/day heading creation, position calculation) lives inside the script. A file with similar shape created by other tools is **not** a valid stamp — it splits the timeline, breaks reverse-datetree ordering, and pollutes `org-agenda`.
 
 ### Retry is fine — bypass is not
@@ -110,22 +110,20 @@ A "near-miss" stamp is worse than no stamp. Underlying environment issues (path 
 - **No TODO/DONE here** — activity timeline is visibility, not task management
 - **Body strongly recommended** — the script allows empty body, but meaningful stamps should explain what happened
 - **`from:` auto-injected** — `AGENT_ID@device` (default: `pi@~/.current-device`)
-- **`AGENDA_FILE` env override** — point the stamp at one exact file. Default is unchanged: `find "*__agenda_<device>.org" | head -1`.
+- **`AGENDA_FILE` env override** — point the stamp at one exact existing file. Without it, multiple matches are rejected before writing.
 - **Reverse datetree** — newest on top, agents read/write front only
 - **Tags**: `[a-z0-9]` only. No hyphens, no underscores
 
 ## One device, two agenda files
 
-`head -1` does not promise which file it picks. That was harmless while each device had
-exactly one agenda file, and stopped being harmless on 2026-09-11 when oracle got a second:
+Oracle has two agenda files. Set `AGENDA_FILE` explicitly for stamps on this device:
 
 | File | Who stamps there |
 |---|---|
-| `20260227T160847--agent-agenda__agenda_oracle.org` | everyone — this is the shared oracle timeline, and the default still lands here |
+| `20260227T160847--agent-agenda__agenda_oracle.org` | shared Oracle timeline (explicit target for ordinary stamps) |
 | `20260911T140523--b__agenda_oracle.org` | **B only** (the OpenClaw memento bot). Do not stamp here. |
 
-So: if you are not B, keep calling the script as before and nothing changes. If you own a
-dedicated file, name it explicitly rather than relying on find order:
+B names its dedicated file explicitly:
 
 ```bash
 AGENDA_FILE=~/org/botlog/agenda/20260911T140523--b__agenda_oracle.org \
@@ -159,7 +157,9 @@ Use this first when the goal is:
 
 ```bash
 DEVICE=$(cat ~/.current-device)
-AGENDA=$(find ~/org/botlog/agenda/ -name "*__agenda_${DEVICE}.org" | head -1)
+# If multiple files match, inspect the list and set AGENDA to the intended exact path.
+find ~/org/botlog/agenda/ -name "*__agenda_${DEVICE}.org" -print
+AGENDA='<exact agenda file from the list>'
 head -30 "$AGENDA"   # reverse datetree: top = latest
 ```
 

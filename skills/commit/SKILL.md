@@ -65,6 +65,9 @@ MSG=$(git log -1 --pretty=%s)
 # 2. Agenda stamp (with commit link)
 SCRIPT="$HOME/.pi/agent/skills/pi-skills/agenda/scripts/agenda-stamp.sh"
 [ -x "$SCRIPT" ] || SCRIPT="$HOME/.claude/skills/agenda/scripts/agenda-stamp.sh"  # per-harness fallback
+if [ "$(<"$HOME/.current-device")" = oracle ]; then
+  export AGENDA_FILE="$HOME/org/botlog/agenda/20260227T160847--agent-agenda__agenda_oracle.org"
+fi
 "$SCRIPT" \
   "${REPO_NAME}: ${MSG} [[${REPO_URL}/commit/${SHA}][${SHA}]]" \
   "pi:commit:${REPO_TAG}"
@@ -72,5 +75,5 @@ SCRIPT="$HOME/.pi/agent/skills/pi-skills/agenda/scripts/agenda-stamp.sh"
 
 Notes:
 - Multiple sequential commits → stamp only the last one.
-- If `agenda-stamp.sh` fails after reasonable retries, STOP and report the exact command + error. Never fall back to `Write`/`Edit`/heredoc on the same target.
+- If stamping reports `agenda-busy` (exit 75), no entry was written; retry only the stamp later. For another error or a missing receipt, check the intended agenda file first and stop if the outcome is unclear. Never repeat the successful push or write the agenda by another route.
 - For **release tags** (not commits), the stamp uses `pi:release:` — see the `tag-release` skill.

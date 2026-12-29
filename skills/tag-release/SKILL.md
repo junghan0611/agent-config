@@ -115,12 +115,15 @@ Stamp after successful remote push — only if the `agenda` skill is installed (
 SCRIPT="$HOME/.pi/agent/skills/pi-skills/agenda/scripts/agenda-stamp.sh"; [ -x "$SCRIPT" ] || SCRIPT="$HOME/.claude/skills/agenda/scripts/agenda-stamp.sh"
 REPO=$(basename "$(git remote get-url origin)" .git); RTAG=$(echo "$REPO" | sed 's/[-.]//g')
 URL=$(git remote get-url origin | sed -E 's|git@github(-[a-z]+)?\.com:|https://github.com/|;s|\.git$||')
+if [ "$(<"$HOME/.current-device")" = oracle ]; then
+  export AGENDA_FILE="$HOME/org/botlog/agenda/20260227T160847--agent-agenda__agenda_oracle.org"
+fi
 "$SCRIPT" "${REPO}: tag ${TAG} [[${URL}/releases/tag/${TAG}][${TAG}]]" "pi:release:${RTAG}"
 ```
 
 
 ## Failure
 
-- Hook block: fix diff; no bypass. Stamp failure: stop and report exact command + error.
+- Hook block: fix the diff; no bypass. A stamp error does not undo a published release. For `agenda-busy` (exit 75), retry only the stamp later. For other errors or a missing receipt, inspect the intended agenda file first and stop if the outcome is unclear.
 - Wrong local unpushed tag: `git tag -d "$TAG"`, fix HEAD, redo. Wrong pushed tag: report to the user.
 - `gh release create` fails after the tag is pushed: the tag is live and the cut is **not** done. Fix and re-run the release step alone — do not delete or move the tag. Wrong notes on a live release: `gh release edit "$TAG" --notes-file <fixed>`.
