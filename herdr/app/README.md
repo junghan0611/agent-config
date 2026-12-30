@@ -6,7 +6,7 @@
 
 Use **Herdr App as a dashboard across machines**. Keep the coordinator in a native Herdr tab and let Herdr notify you when its turn ends. Use a separate tab with tmux for siblings doing the work. No Herdr turn notifications from those tmux siblings is intentional: they report to the coordinator by Entwurf garden ID, can DM when needed, and remain available for direct conversation by attaching to their sessions. tmux still owns its sessions, windows, panes and `Alt+C` prefix, so the workflow also works over SSH without Herdr App.
 
-For Herdr itself, `Ctrl+1`–`Ctrl+9` select spaces and `Alt+1`–`Alt+9` select tabs. `Ctrl+Tab` / `Ctrl+Shift+Tab` cycle spaces; `Alt+Tab` / `Alt+Shift+Tab` cycle tabs when the window manager lets them through. `Ctrl+PageUp/PageDown` also moves between spaces, `Ctrl+Shift+PageUp/PageDown` between agents, and `Alt+PageUp/PageDown` between tabs. The direct pane controls (`Alt+h/j/k/l`, `Alt+Shift+h/j/k/l`, `Ctrl+Shift+O/E/X/Z`) act on Herdr panes, not tmux panes.
+For Herdr itself, `Ctrl+1`–`Ctrl+9` select spaces and `Alt+1`–`Alt+9` select tabs. `Ctrl+Tab` / `Ctrl+Shift+Tab` cycle spaces; `Alt+Tab` / `Alt+Shift+Tab` cycle tabs when the window manager lets them through. `Ctrl+PageUp/PageDown` also moves between spaces and `Alt+PageUp/PageDown` between tabs. `Alt+Left/Right`, `Alt+Up/Down`, and `Ctrl+Shift+PageUp/PageDown` move through the Agents list in its current order. They do not filter by status. `Alt+Shift+Up` and `Alt+Home` both focus the first agent in the current navigation order without resetting the sidebar scroll. The direct pane controls (`Alt+h/j/k/l`, `Alt+Shift+h/j/k/l`, `Ctrl+Shift+O/E/X/Z`) act on Herdr panes, not tmux panes.
 
 ## Install and copy
 
