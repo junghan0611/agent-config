@@ -1,0 +1,6 @@
+{
+  "deniedMcpServers": [
+    { "serverName": "claude.ai Microsoft 365" },
+    { "serverUrl": "https://microsoft365.mcp.claude.com/*" }
+  ]
+}

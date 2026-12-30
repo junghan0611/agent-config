@@ -1811,8 +1811,9 @@ setup_all() {
 # --- setup profiles (agent-config#34) ---
 #
 # `./run.sh setup` defaults to core: an entwurf user who clones this repo gets only the
-# skills that work without GLG's environment, linked into Pi and Claude Code, and
-# nothing else is touched. GLG's machines pass `--profile full`, which runs setup_all
+# skills that work without GLG's environment, linked into Pi and Claude Code.
+# `work` also exposes only m365 to native Codex. Nothing else is touched.
+# GLG's machines pass `--profile full`, which runs setup_all
 # unchanged. skill-tiers.tsv is the SSOT for which skill belongs to which tier.
 
 SKILL_TIERS_FILE="$SCRIPT_DIR/skill-tiers.tsv"
@@ -1997,6 +1998,11 @@ setup_profile_links() {
     done
   done
   profile_plan_link "$SCRIPT_DIR/pi/claude-plugin.json" "$HOME/.pi/agent/claude-plugin/.claude-plugin/plugin.json"
+  if [ "$profile" = "work" ]; then
+    for skill in "${selected[@]}"; do
+      [ "$skill" != m365 ] || profile_plan_link "$SKILLS_DIR/$skill" "$HOME/.codex/skills/$skill"
+    done
+  fi
 
   # 3) Apply only the creates; every failure stops the run.
   local i created=0 conflicts=$skipped_roots blocked=0 link
@@ -2062,7 +2068,7 @@ Usage: ./run.sh <command> [args]
                               → core: entwurf 사용자용. skill-tiers.tsv 의 core 스킬만
                                 Pi / Entwurf Claude plugin / Claude Code 에 개별 링크.
                                 clone·build·설정·훅·확장은 건드리지 않는다
-                              → work: core + 회사 도구 스킬(jiracli, slack-latest, plane)
+                              → work: core + 회사 도구 스킬(Codex에는 m365만 링크)
                               → full: GLG 기기 — clone + build + link + pnpm 전부 (예전 setup)
                               → --with net,memory: core/work 에 선택 티어 추가
 

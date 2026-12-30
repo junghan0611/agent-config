@@ -246,6 +246,15 @@ class SetupProfiles(unittest.TestCase):
                 first = self.run_setup(verb, *args)
                 self.assert_success(first)
                 self.assert_links(self.selected(profile, extra))
+                codex = self.home / ".codex"
+                if profile == "work":
+                    self.assertEqual(set(snapshot(codex)), {"skills", "skills/m365"})
+                    link = codex / "skills/m365"
+                    self.assertTrue(link.is_symlink())
+                    self.assertEqual(link.resolve(), self.repo_copy / "skills/m365")
+                    self.assertTrue((link / "SKILL.md").is_file())
+                else:
+                    self.assertFalse(codex.exists())
                 before = snapshot(self.home)
                 second = self.run_setup(verb, *args)
                 self.assert_success(second)
@@ -256,7 +265,8 @@ class SetupProfiles(unittest.TestCase):
         protected = [".pi/agent/settings.json", ".pi/agent/keybindings.json", ".pi/agent/extensions/keep",
                      ".pi/agent/themes/keep", ".pi/agent/prompts/keep", "AGENTS.md", "CLAUDE.md",
                      ".claude/settings.json", ".claude/settings.local.json", ".claude/hooks/keep",
-                     ".claude/commands/keep", ".codex/keep", ".gemini/keep", ".copilot/keep",
+                     ".claude/commands/keep", ".codex/config.toml", ".codex/skills/.system/keep",
+                     ".codex/skills/other/SKILL.md", ".gemini/keep", ".copilot/keep",
                      ".kiro/keep", ".omp/keep", ".gitconfig"]
         for name in protected:
             p = self.home / name
@@ -316,6 +326,31 @@ class SetupProfiles(unittest.TestCase):
                     self.assert_success(result, partial=True)
                     self.assertEqual(snapshot(foreign), before)
                     if kind == "file": self.assertEqual(p.read_text(), "owner")
+
+    def test_work_preserves_codex_skill_collision(self):
+        existing = self.home / ".codex/skills/m365/SKILL.md"
+        existing.parent.mkdir(parents=True)
+        existing.write_text("operator-owned skill\n")
+        before = snapshot(self.home / ".codex")
+        result = self.run_setup("setup:links", "--profile", "work")
+        self.assert_success(result, partial=True)
+        self.assertEqual(snapshot(self.home / ".codex"), before)
+        self.assertIn(str(existing.parent), result.stdout + result.stderr)
+        self.assert_links(self.selected("work"))
+
+    def test_work_never_follows_foreign_codex_skill_root(self):
+        root = self.home / ".codex/skills"
+        root.parent.mkdir()
+        foreign = self.base / "codex-foreign"
+        foreign.mkdir(exist_ok=True)
+        (foreign / "keep").write_text("untouched\n")
+        before = snapshot(foreign)
+        root.symlink_to(foreign)
+        result = self.run_setup("setup:links", "--profile", "work")
+        self.assert_success(result, partial=True)
+        self.assertEqual(os.readlink(root), str(foreign))
+        self.assertEqual(snapshot(foreign), before)
+        self.assert_links(self.selected("work"))
 
     @unittest.skipIf(os.geteuid() == 0, "root bypasses permission bits")
     def test_06_unwritable_link_root_fails(self):

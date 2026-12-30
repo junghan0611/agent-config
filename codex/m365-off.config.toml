@@ -1,0 +1,37 @@
+# Opt-in native profile. Not materialized by setup; see docs/microsoft-365.md.
+[plugins."outlook-email@openai-curated-remote"]
+enabled = false
+
+[plugins."outlook-calendar@openai-curated-remote"]
+enabled = false
+
+[plugins."sharepoint@openai-curated-remote"]
+enabled = false
+
+[plugins."teams@openai-curated-remote"]
+enabled = false
+
+# Same products on the local curated fallback marketplace.
+[plugins."outlook-email@openai-curated"]
+enabled = false
+
+[plugins."outlook-calendar@openai-curated"]
+enabled = false
+
+[plugins."sharepoint@openai-curated"]
+enabled = false
+
+[plugins."teams@openai-curated"]
+enabled = false
+
+[apps.connector_4aaab2856305417b993eca9a216aaf6e] # Outlook Email
+enabled = false
+
+[apps.connector_e6a7394682e24467ac68c60696f275a4] # Outlook Calendar
+enabled = false
+
+[apps.connector_1e4f6a44acf14e3ca1d96672f8c945bc] # SharePoint
+enabled = false
+
+[apps.connector_246af0940da3457da0e751171dc1ce60] # Teams
+enabled = false

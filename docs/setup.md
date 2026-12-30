@@ -4,7 +4,7 @@ Moved from the root README at `f05f103` (2026-10-30) without rewriting; only lin
 
 ## What `./run.sh setup` performs
 
-Since agent-config#34 a bare `./run.sh setup` means `--profile core`: it links only the skills [`skill-tiers.tsv`](../skill-tiers.tsv) marks `core` (plus `work` with `--profile work`, plus `net`/`memory` with `--with`) into `~/.pi/agent/skills/pi-skills/`, `~/.pi/agent/claude-plugin/skills/` and `~/.claude/skills/`, never replaces an existing entry, and touches nothing else — no clone, build, settings, extensions, hooks or network.
+Since agent-config#34 a bare `./run.sh setup` means `--profile core`: it links only the skills [`skill-tiers.tsv`](../skill-tiers.tsv) marks `core` (plus `work` with `--profile work`, plus `net`/`memory` with `--with`) into `~/.pi/agent/skills/pi-skills/`, `~/.pi/agent/claude-plugin/skills/` and `~/.claude/skills/`. The `work` profile also links **only** `m365` into native Codex's default `~/.codex/skills/`. Each profile preserves existing entries and does no clone, build, settings write, extension setup, hook setup or network operation. Both `setup` and `setup:links` follow this rule. A custom `CODEX_HOME` is not written by setup; see [Microsoft 365 skill discovery](microsoft-365.md#native-skill-discovery-before-connector-cutover).
 
 `./run.sh setup --profile full` (the operator's own devices) performs:
 
