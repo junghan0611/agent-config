@@ -4959,5 +4959,77 @@
 		"houses": [
 			"openclaw"
 		]
+	},
+	{
+		"id": "herdr-app.continuity.2026-12-30",
+		"axis": "continuity",
+		"statement": "미출하 App은 터미널 시작을 UI 스레드 밖에서 처리하고 대기 중 바뀐 좌석·포커스를 launch 완료 시 덮지 않도록 한다.",
+		"evidence": "code",
+		"receipts": [
+			{
+				"ref": "https://github.com/herdrdev/herdr-app/commit/85bad9d8e5",
+				"sha": "51704c84ae953579165ea68210111b4cdb20f0fd",
+				"evidence": "code",
+				"via": "HERDR.md 2026-12-30 · App"
+			}
+		],
+		"observed_at": "2026-12-30",
+		"observer": "agent-config 하네스 관측 문서",
+		"status": "current",
+		"houses": ["herdr-app"]
+	},
+	{
+		"id": "herdr-core.address.2026-12-30",
+		"axis": "address",
+		"statement": "미출하 Core의 route_id는 core: 또는 net:으로 정확한 머신 경로를 선택하는 값이며 Entwurf garden id가 아니다.",
+		"evidence": "code",
+		"receipts": [
+			{
+				"ref": "https://github.com/herdrdev/herdr-core/commit/d9b3e0d572",
+				"sha": "d9b3e0d5723bb79cbc462d862b191aeb395afccd",
+				"evidence": "code",
+				"via": "HERDR.md 2026-12-30 · Core"
+			}
+		],
+		"observed_at": "2026-12-30",
+		"observer": "agent-config 하네스 관측 문서",
+		"status": "current",
+		"houses": ["herdr-core"]
+	},
+	{
+		"id": "orca.whose-home.paired-server",
+		"axis": "whose-home",
+		"statement": "Orca 문서에서 paired server는 프로젝트·워크트리·터미널·탭·계정·대화를 소유하고 다른 기기는 그 런타임의 UI를 맡는다.",
+		"evidence": "claim",
+		"receipts": [
+			{
+				"ref": "https://github.com/stablyai/orca/blob/98ab7e4a6d/docs/site/content/docs/remote-servers.mdx#L8",
+				"sha": "98ab7e4a6dcd3dffc903679e67dca6ed6cf3c48f",
+				"evidence": "claim",
+				"via": "ORCA.md 2026-12-30 · 호스트와 좌석"
+			}
+		],
+		"observed_at": "2026-12-30",
+		"observer": "agent-config 하네스 관측 문서",
+		"status": "current",
+		"houses": ["orca"]
+	},
+	{
+		"id": "orca.inside-outside.one-way-existing-session",
+		"axis": "inside-outside",
+		"statement": "Orca CLI 문서는 Run/Task 감독과 별개로 이미 있는 terminal handle 또는 orca_session_id에 단방향 메시지를 보낼 수 있다고 적는다.",
+		"evidence": "claim",
+		"receipts": [
+			{
+				"ref": "https://github.com/stablyai/orca/blob/98ab7e4a6d/docs/site/content/docs/cli/orchestration.mdx#L8-L10",
+				"sha": "98ab7e4a6dcd3dffc903679e67dca6ed6cf3c48f",
+				"evidence": "claim",
+				"via": "ORCA.md 2026-12-30 · 동료를 부르는 길"
+			}
+		],
+		"observed_at": "2026-12-30",
+		"observer": "agent-config 하네스 관측 문서",
+		"status": "current",
+		"houses": ["orca"]
 	}
 ]

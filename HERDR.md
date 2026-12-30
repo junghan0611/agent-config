@@ -1,7 +1,5 @@
 # HERDR — 검수 매트릭스
 
-> **현재 안내 (2026-10-12):** Entwurf core0.35.0와 별도 Herdr plugin0.35.0 snapshot이 공개됐고, 새 whole-workbench GIF는 Pi↔native Claude Code 협업을 보인다. 플러그인은 여전히 두 하네스만 활성화하며 durable fresh-target 지원은 없다. 아래09-09 미설치/09-21 plugin0.4 관측은 당시 기록; 마지막10-12 절과 supplier source lock/공개 checkpoint를 먼저 보라. 이 기기의 Herdr 설치판·서버는 이번에 재측정하지 않았다.
-
 herdr(herdrdev/herdr)를 **에이전트가 사는 터미널 런타임**으로 재는 작업면.
 비교 대상은 우리 밑바닥 **entwurf의 visible-first tmux** — garden-id · 배달 ·
 살아 있음 — 이지, 기능 대결이 아니다.
@@ -18,6 +16,10 @@ DHH 사용은 **inherited — 이 자리에서 못 쟀다.** SPONSORS.md 앞부�
 유명인 보증으로 올리는 것이 아니다.
 
 ---
+
+## 상태 — 2026-12-30
+
+기존 `herdr` TUI와 새 `herdr-app`·`herdr-core`는 별개 세대다. [12-30 관측](#2026-12-30-공개-배포와-master-사이)은 공개 App 0.1.21 / Core 0.1.23과 각 `master`의 미출하 차이다. 09–10월 설치·plugin 관측은 당시 기록이며 현재 호스트는 재측정하지 않았다.
 
 ## 상태 — 2026-09-09
 
@@ -543,3 +545,34 @@ runtime identity and is not part of a binding"* 으로 우리가 `nativeSessionI
 `[검증면 소스 읽음; 실행0]` app `core_bin.rs`의 colocated Rust tests와 `justfile`의 test/docs-check를 읽었다. core는 just check=lint+test와 CLI docs/schema 회귀, app은 Rust/Bun tests·generated docs와 문서 구조 검사를 둔다. 배치의 존재를 본 것이지 해당 gate의 PASS를 재현한 것은 아니다. 빌드·설치·서비스/GUI·실제 agent 호출·기존 환경 변경은0이다.
 
 원천: [core AGENTS](https://github.com/herdrdev/herdr-core/blob/de82c962fa6d/AGENTS.md), [app AGENTS](https://github.com/herdrdev/herdr-app/blob/d524ec51bf9a/AGENTS.md), [app의 core 발견/설치](https://github.com/herdrdev/herdr-app/blob/d524ec51bf9a/src/core_bin.rs), [welcome 이행 경계](https://github.com/herdrdev/herdr-app/blob/d524ec51bf9a/defaults/frame/welcome/main.js#L271-L279), [기존 Cargo](https://github.com/herdrdev/herdr/blob/ee5bfb5041bb/Cargo.toml), [구 API와 새 보고 채널](https://github.com/herdrdev/herdr/issues/5702).
+
+## [2026-12-30] 공개 배포와 master 사이
+
+`[공개 manifest·GitHub API·git 직접 확인, KST]` 두 저장소의 기본 브랜치는 `master`다. 양쪽 GitHub Releases 목록은 비어 있지만 발행 파이프라인은 `releases.herdr.dev`에 올린다. 배포판, 태그가 가리키는 커밋, 개발 브랜치, 로컬 설치판을 섞지 않는다. 이번 조사에서는 Herdr 1의 릴리즈나 호스트를 다시 측정하지 않았다.
+
+| 제품 | 공개판과 배포 영수증 | 고정 개발 좌표 | 태그 대비 |
+|---|---|---|---|
+| App | [stable](https://releases.herdr.dev/app/latest.json)·[preview](https://releases.herdr.dev/app/preview/latest.json) 모두 0.1.21. [태그](https://github.com/herdrdev/herdr-app/tree/v0.1.21) `4e6c8b3b3a146925aeae9069d4c06d328c2c44a1`, [12/08 UTC publish](https://github.com/herdrdev/herdr-app/actions/runs/48082733603) | [`51704c84ae953579165ea68210111b4cdb20f0fd`](https://github.com/herdrdev/herdr-app/commit/51704c84ae953579165ea68210111b4cdb20f0fd) | [36 commits ahead](https://github.com/herdrdev/herdr-app/compare/v0.1.21...51704c84ae953579165ea68210111b4cdb20f0fd) |
+| Core | [stable](https://releases.herdr.dev/core/latest.json) 0.1.23. [태그](https://github.com/herdrdev/herdr-core/tree/v0.1.23) `d21484342a1431b018f41e753b328ad049983649`, [12/01 UTC publish](https://github.com/herdrdev/herdr-core/actions/runs/46684651918) | [`d9b3e0d5723bb79cbc462d862b191aeb395afccd`](https://github.com/herdrdev/herdr-core/commit/d9b3e0d5723bb79cbc462d862b191aeb395afccd) | [55 commits ahead](https://github.com/herdrdev/herdr-core/compare/v0.1.23...d9b3e0d5723bb79cbc462d862b191aeb395afccd) |
+
+### App — 좌석·키·알림과 원격 설정
+
+- `[소스/PR READ, 미출하]` [터미널 시작을 UI 스레드 밖으로 옮겨](https://github.com/herdrdev/herdr-app/commit/85bad9d8e5) 느린 원격 launch에서 창을 막지 않고, 대기 중 사용자가 좌석을 바꾸면 뒤늦게 focus를 빼앗지 않도록 했다. [탭 번호 표시 정합](https://github.com/herdrdev/herdr-app/pull/1855), [pane/terminal 이름 검색](https://github.com/herdrdev/herdr-app/commit/c9587888be), [텍스트 입력창과 mod 선택의 클립보드 키](https://github.com/herdrdev/herdr-app/commit/d72356ddd7)는 별도 UX 변경이다. [`terminal.send_key`](https://github.com/herdrdev/herdr-app/blob/51704c84ae/docs/commands.md#terminalsend_key)는 뷰와 프로그램의 현재 키보드 모드를 전제로 한다.
+- `[소스 READ, 미출하]` [Alerts](https://github.com/herdrdev/herdr-app/blob/51704c84ae/defaults/frame/settings/pages/alerts.js)에 in-app/system 선택과 시험 알림, [mod 알림 API](https://github.com/herdrdev/herdr-app/blob/51704c84ae/api/herdr.d.ts#L359-L372)에 post/withdraw/click, Linux에 [Wayland 클릭 활성화](https://github.com/herdrdev/herdr-app/commit/f3150956a2). 알림 클릭은 사용자 UI 동작이지 Entwurf 배달·읽음 증거가 아니다. [Herd 초대/설정](https://github.com/herdrdev/herdr-app/commit/1007bca7a4)은 [구 Core 미지원 응답을 구별하고 기존 SSH 연결을 남긴다](https://github.com/herdrdev/herdr-app/commit/97a21d50a1). App manifest의 `core_min=0.1.11`을 새 Herd 기능의 호환 보장으로 읽지 않는다.
+
+### Core — 기존 SSH와 새 네트워크를 분리해서 본다
+
+- `[소스/PR READ, 미출하]` [SSH/`--via`가 정지된 Core를 시작하면 원격 연결 환경을 보존](https://github.com/herdrdev/herdr-core/commit/342a780eee)한다. 로그인 환경이 우선이고 실행 중 Core의 환경은 재연결로 바뀌지 않는다. [SSH 시작 셸 nonzero 처리](https://github.com/herdrdev/herdr-core/pull/691), [`hc ls --on`](https://github.com/herdrdev/herdr-core/commit/f35a668b86), [이름 변경 뒤 remote parent/wait 연결 유지](https://github.com/herdrdev/herdr-core/commit/2e93bc14e6), [정확한 `core:`/`net:` `route_id`](https://github.com/herdrdev/herdr-core/commit/d9b3e0d572)가 원격 사용에 직접 닿는다. `route_id`는 실행 호스트를 가리키며 garden id가 아니다.
+- `[소스 READ, 미출하]` [Herd 네트워크](https://github.com/herdrdev/herdr-core/commit/a3e16bbc97)는 기존 SSH와 다른 경로다. [명령 스트림과 loopback 포트 전달](https://github.com/herdrdev/herdr-core/commit/a5c30378f6), [relay 프로토콜 v3](https://github.com/herdrdev/herdr-core/commit/a66d95c6cd)과 함께 봐야 한다. [OpenRPC](https://github.com/herdrdev/herdr-core/blob/d9b3e0d572/schema/hc.openrpc.json)의 메서드 이름 집합은 태그 대비 `network.*`, `machine.access/block`, `stream.check/open` 12개 증가·삭제 0; 스키마 전체 동작이나 구버전 조합의 실측은 아니다.
+
+### 출하와 이슈판
+
+- `[공개 CI/출하 절차 READ]` 정확한 HEAD의 [App CI](https://github.com/herdrdev/herdr-app/actions/runs/52388074721)와 [Core CI](https://github.com/herdrdev/herdr-core/actions/runs/52551646412)는 성공. App은 Rust/Bun/docs·패키징, Core는 플랫폼·업그레이드와 [네트워크 테스트](https://github.com/herdrdev/herdr-core/tree/d9b3e0d572/crates/herdr-core/tests/network)를 둔다. 그러나 App [pre-release](https://github.com/herdrdev/herdr-app/blob/51704c84ae/justfile#L20-L38)의 `api/released`와 현재 타입 비교는 이 HEAD의 내용이 다르고, Core의 [release-prepare](https://github.com/herdrdev/herdr-core/blob/d9b3e0d572/justfile#L80-L105) 대상인 공개 스키마와 현재 스키마도 다르다. Cargo 버전·공개 manifest는 이전판 그대로다. [App Intel macOS 패키징](https://github.com/herdrdev/herdr-app/actions/runs/52363086934)의 `master` 빌드는 녹색이나 publish는 skipped; 공개 App manifest에는 Intel 대상이 없다. 다음 발행 날짜나 관리자가 아직 태그를 안 찍은 이유는 확인되지 않았다.
+- `[공개 이슈/댓글 READ; 자체 재현 아님]` 12/22 UTC부터 조사 시점까지 생성된 GitHub 이슈(PR 제외)는 App 59건·Core 38건. 이슈 수는 사용자나 대기자 수가 아니다. [Windows 원격 스크롤 멈춤](https://github.com/herdrdev/herdr-app/issues/1381#issuecomment-8157136653)은 유지보수자가 다음 판 수정이라고 답했고 [사용자가 배포 후 재시험](https://github.com/herdrdev/herdr-app/issues/1381#issuecomment-8199442488)을 언급했다. [TSX 편집기 멈춤](https://github.com/herdrdev/herdr-app/issues/2123#issuecomment-8154941916)은 기여자가 `master` 회귀 테스트를 확인했고 실 GUI는 미확인. [원격 환경 회귀](https://github.com/herdrdev/herdr-core/issues/714)는 위 Core 수정과 대응하나 공개판에 아직 없다. [기능 변경과 분리한 수정판 요청](https://github.com/herdrdev/herdr-app/issues/1912)도 별도로 열려 있다.
+- `[공개 신고 READ; 결함 미종결]` [attach 중 키 소실](https://github.com/herdrdev/herdr-app/issues/2152), [첫 task가 `sent:true`여도 시작 안 함](https://github.com/herdrdev/herdr-core/issues/767), [Claude Code/Antigravity의 프로그램 복구](https://github.com/herdrdev/herdr-core/issues/708), [복구 뒤 세션별 환경 소실](https://github.com/herdrdev/herdr-core/issues/751), [모바일 백그라운드 알림 요청](https://github.com/herdrdev/herdr-app/issues/2197)은 서로 다른 계약이다. 이 신고들이 출하를 막는다고 말할 근거는 없다.
+
+### Entwurf와 다음 관측
+
+`[기존 실측 인용; 재실행 안 함]` [hc rail #182/#183](https://github.com/junghan0611/entwurf/blob/cc37d4c0d3eda130bfec5e6a676dc15fec62343f/docs/hc-launch-rail.md#3b-opt-in-herdr-app-placement-of-a-fresh-call-pi-extensionslibhc-app-placementts-182)의 App/Core 접점은 **0.1.21/0.1.23** 격리판의 결과다. fresh/resume은 호출자 자신의 로컬 `HC_TERMINAL_*` 소켓에서 `terminal.run` 한 번. opt-in App은 fresh에서만 `herdr.space`를 채택하고 `tab.move` 최대 한 번과 readback으로 좌석을 본다. 원격 App이 Core를 그린다고 Entwurf가 원격 소켓을 실행 경로로 지원하는 것은 아니다. 좌석, 런타임 생존, birth/callback, 같은 garden id 재개, 배달을 각각 판독한다. Core의 이미 출하된 OSC 7577 프로그램 복구도 Entwurf 같은-id 재개 영수증은 아니다.
+
+`[다음 질문; 미실행]` 새 배포가 나오면 먼저 기존 SSH에서 cold/warm 환경 차이와 좌석·선택 탭 불변을 확인할 수 있는가? 이어 resume 관측과 알림 클릭을 각각 분리한다. 새 Herd 전환은 별도 질문이다. 이 관측은 공개 읽기만 수행했으며 설치·업데이트·호스트/서비스 설정·GUI·상류 테스트·실제 agent 호출은 실행하지 않았다. 다른 제품이 호스트·작업·대화를 함께 소유하는 쪽은 [ORCA.md](ORCA.md).

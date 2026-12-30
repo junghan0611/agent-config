@@ -160,8 +160,23 @@
 				"tag": "v1.4.258",
 				"note": "비교용",
 				"kind": "repo"
+			},
+			{
+				"repo": "stablyai/orca",
+				"sha": "34283ef696c52425cdcc9b72a966585890ca8aef",
+				"read_at": "2026-12-30",
+				"tag": "v1.4.327",
+				"kind": "repo"
+			},
+			{
+				"repo": "stablyai/orca",
+				"sha": "98ab7e4a6dcd3dffc903679e67dca6ed6cf3c48f",
+				"read_at": "2026-12-30",
+				"note": "main; 공개 데스크톱 태그와 분기된 이력",
+				"kind": "repo"
 			}
 		],
+		"activity": "공개 데스크톱 v1.4.327(12/29 UTC), Android 프리릴리즈는 별도; main·태그는 다른 좌표 (ORCA.md, 2026-12-30)",
 		"column": "orca",
 		"role": "base",
 		"column_label": "Orca"
@@ -194,9 +209,23 @@
 				"read_at": "2026-11-15",
 				"tag": "v0.1.21",
 				"kind": "repo"
+			},
+			{
+				"repo": "herdrdev/herdr-core",
+				"sha": "d21484342a1431b018f41e753b328ad049983649",
+				"read_at": "2026-12-30",
+				"tag": "v0.1.23",
+				"kind": "repo"
+			},
+			{
+				"repo": "herdrdev/herdr-core",
+				"sha": "d9b3e0d5723bb79cbc462d862b191aeb395afccd",
+				"read_at": "2026-12-30",
+				"note": "master, v0.1.23과 별도",
+				"kind": "repo"
 			}
 		],
-		"activity": "11-01 관측 ref de82c962fa6d 이후 135커밋, 태그 v0.1.21, GitHub Release 없음 (gh api, 2026-11-15)",
+		"activity": "공개 manifest 0.1.23, master는 태그 대비 55커밋 앞섬; GitHub Releases는 비어 있음 (HERDR.md, 2026-12-30)",
 		"column": "herdr",
 		"role": "base",
 		"column_label": "Herdr"
@@ -212,9 +241,23 @@
 				"read_at": "2026-11-15",
 				"tag": "v0.1.15",
 				"kind": "repo"
+			},
+			{
+				"repo": "herdrdev/herdr-app",
+				"sha": "4e6c8b3b3a146925aeae9069d4c06d328c2c44a1",
+				"read_at": "2026-12-30",
+				"tag": "v0.1.21",
+				"kind": "repo"
+			},
+			{
+				"repo": "herdrdev/herdr-app",
+				"sha": "51704c84ae953579165ea68210111b4cdb20f0fd",
+				"read_at": "2026-12-30",
+				"note": "master, v0.1.21과 별도",
+				"kind": "repo"
 			}
 		],
-		"activity": "11-01 관측 ref d524ec51bf9a 이후 248커밋, 태그 v0.1.15, GitHub Release 없음 (gh api, 2026-11-15)",
+		"activity": "공개 stable·preview manifest 모두 0.1.21, master는 태그 대비 36커밋 앞섬; GitHub Releases는 비어 있음 (HERDR.md, 2026-12-30)",
 		"column": "herdr",
 		"role": "addon"
 	},
