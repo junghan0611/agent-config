@@ -18,7 +18,6 @@
 
 # RECENT
 
-- 12/30 Oracle 반영: `8d353f1` 어젠다 동시 쓰기·대상 선택 가드, `99539be` 공용 도장 경로 정리. 임베딩 동작 변경은 아니다. 이후 push 도장은 최신 `commit`/`tag-release` 스킬의 공용 경로를 따른다.
 - 12/28 #8042: 지난 검증 세트를 재사용해 로컬 가든 49개 파일·500개 청크 갱신. 순수 가든 후보 15,420개, 중복·원본 누락 0, 1024d 표본과 검색 5건 통과. `~/.local/state/andenken/garden-20261228.*/data`와 #8042의 영수증을 대조한다. 가든만 기본 경로에 따로 얹지는 않았다.
 - 12/22 #7347: Cyborg만 적격 JSONL을 회수(약 696MB 갱신); 아카이브 원본·장부는 worktree가 `484df704`보다 앞섰고 체크포인트·push는 하지 않았다. KST `[09-23, 12-22)`의 최신 적격 SEND는 12/21 18:34였다.
 - #7376/#7494: 세션 57,502개(JSONL 57,396 + 기존 durable 106), 가든 15,407개, 로컬 BGE-M3/1024d. 중복·원본 누락 0, 두 축 실제 검색 및 최근 세션 발췌 통과. Cyborg의 `~/.local/state/andenken/refresh-20261222.*/assembled`에서 해당 영수증과 해시를 대조해 정확한 후보(약 438MiB)를 확인한다. 기본 DB와 Oracle 미변경.
@@ -29,17 +28,12 @@
 - Next: [`draw`](skills/draw/SKILL.md)로 창 열기 → 사각형·화살표 → `Save PNG` → 안내받은 경로를 Pi·pi-durable·Claude Code에서 수동 전달할 수 있는지 무해한 이미지로 확인한다. 자동 주입은 하지 않는다.
 - [entwurf#156](https://github.com/junghan0611/entwurf/issues/156): durable에 이미 제출한 프롬프트 **원문 복사**와 붙여넣기 계약을 소비자 측에서 추적한다. `Ctrl+G` **현재 초안 편집**은 별도 동작이다. durable 공개 확장 표면에 editor/terminal 왕복 hook이 노출되면 이 집이 Emacs 연동 정책을 품고, 아니면 Entwurf reference shell에서 action 연결을 검토한다. 화면 스크래핑·라이브 SQLite로 대체하지 않는다.
 
-## 12/31 — 공용 M365 스킬과 네이티브 커넥터 전환
+## 공용 M365 — 남은 검수
 
-- Next: [M365 네이티브 검수 절차](docs/microsoft-365.md#native-skill-discovery-before-connector-cutover)대로 승인 후 `work` 링크를 보강하고, 외부 Claude Code/Codex에서 공용 `m365`와 CLI 버전을 먼저 확인한다. 그 뒤에만 같은 계정·설정 범위의 새 세션에서 대상 Microsoft 로딩 제외와 무관한 스킬 양성 대조를 확인한다. opt-in 후보만 두었으며 운영 설정·계정·재시작·업무 조회는 미실행.
-
-- **Cyborg / GLG — 쓰기 권한은 회사에서 별도 진행:** Cyborg agent-config 코디와 실제 필요한 쓰기 작업을 먼저 고른 뒤 최소 Graph 위임 권한과 관리자 동의를 확정한다. 승인 후 GLG가 재로그인하고 승인된 범위에서 시험한다. 초안·발송·삭제는 구분한다. Oracle에서 권한·동의·로그인을 변경하지 않는다.
-- **Claude Code:** Oracle의 격리 검증과 로그인 세션의 차단 전 기준선은 확보했다. 같은 로그인 범위의 차단 후 검사와 재개 검증을 통과하기 전에는 사용자 설정에 병합하지 않는다. **Codex:** 공용 스킬 연결과 제한사항 기록까지; 커넥터 차단은 보류.
-
-## 12/28 — Pi·pi-durable M365 연결 이력
-
-- Current: 관리자 승인 PnP [`m365`](skills/m365/SKILL.md)로 전환했다. Cyborg 일반 셸의 업무 읽기와 MIME export는 확인됐고, pi-durable 내부 셸에서는 CLI v12.0.0과 계정 연결까지 확인했다. 일반 Pi와 두 하네스의 실제 읽기 검수는 남았다. 최종 Entra 승인 내역은 내부 기록에 둔다.
-- Next: [Oracle 적용 절차](docs/microsoft-365.md#oracle-over-ssh)의 12/28 실측처럼 GLG가 사전 설정된 환경에서 직접 로그인했다. Oracle pi-durable의 Graph 계정·Inbox ID 조회가 통과했고, 일반 Pi는 하루 범위의 Teams 채팅 한 곳에서 메시지와 공유 이미지 읽기 성공을 보고했다. 서로 다른 경로의 확인이며 전체 기능 동등성은 아니다. Cyborg 두 하네스의 업무 읽기와 필요한 Oracle 교차 조회를 확인한다. 당시 적용 범위에 Flow·공유 사서함/일정·쓰기·Planner 및 Codex·Claude 커넥터 통일은 없었다.
+- Current (12/31): Cyborg의 Pi·Entwurf Claude·Claude Code·Codex가 같은 [`m365`](skills/m365/SKILL.md)를 쓴다. 기존 Microsoft 커넥터는 계정 연결 해제와 사용자 설정 비활성화를 함께 적용했다. 재개한 Claude Code 세션과 Codex 세션에서 기존 도구가 보이지 않았다. 둘 중 어느 쪽의 효과인지는 분리하지 못했다. Oracle 사용자 설정은 바꾸지 않았다.
+- **새 세션 검수:** [네이티브 검수 절차](docs/microsoft-365.md#native-skill-discovery-before-connector-cutover)대로 새 Claude Code·Codex 세션에서 공용 스킬, 커넥터 부재, Microsoft와 무관한 커넥터의 양성 대조를 확인한다. 재개 때 함께 사라진 무관한 도구 4개(클라우드 세션 조회 1, MCP 리소스 3)의 원인도 본다.
+- **쓰기 실사용:** 점검한 권한이 Cyborg 토큰에 있고 To Do 쓰기는 GLG가 확인했다. 초안, 발송, 삭제, 공유 사서함, 일정, Teams, 파일, Excel, Planner는 요청이 있을 때 실행하고 결과를 확인한다. 토큰 권한은 대상 리소스 접근을 증명하지 않는다. 승인 상세는 내부 기록에 둔다.
+- **읽기 실사용:** Cyborg 일반 Pi와 pi-durable의 업무 읽기, 필요한 [Oracle](docs/microsoft-365.md#oracle-over-ssh) 교차 조회가 남았다. 지금까지 pi-durable은 Oracle에서 계정·Inbox ID 조회, 일반 Pi는 Oracle에서 Teams 채팅 한 곳의 하루 읽기까지 확인했다. Flow는 별도 권한과 환경 역할을 먼저 확인한다.
 
 ## 보류 — Entwurf 0.80.0 출하 후 토큰 노출 재발 방지
 
