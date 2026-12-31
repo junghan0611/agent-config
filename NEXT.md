@@ -9,7 +9,7 @@
 
 ## 별도 레인 — 같은 대화의 원문 회상 / Roam
 
-- **회상 이관 완료:** Entwurf 0.85.0에 `entwurf_recall` 기본 내장. Oracle 재개 세션에서 새 도구와 Code Mode 노출을 확인했고, agent-config의 임시 구현은 [실험 기록과 옛 태그](pi-durable/RECALL-TRIAL.md)에 남긴 뒤 현재 모듈에서 걷었다. 런처·DB 변경 없음. 구버전 호스트는 업그레이드 전까지 기존 체크아웃을 유지한다.
+- **회상 이관 완료:** Entwurf 0.85.0에 `entwurf_recall` 기본 내장. Oracle 재개 세션에서 새 도구와 Code Mode 노출을 확인했고, agent-config의 임시 구현은 [실험 기록과 옛 태그](pi-durable/RECALL-TRIAL.md)에 남긴 뒤 현재 모듈에서 걷었다. 런처·DB 변경 없음. Cyborg도 1/1에 0.85.0 소비자판 설치와 `test:pi-durable` 74/74를 마쳤다([영수증](pi-durable/README.md)). Cyborg 운영 코디 재개 뒤 `entwurf_recall` 검색·항목 열기와 Code Mode 읽기 전용 스크립트를 확인했다. 구 `durable_recall`은 노출되지 않는다. 다른 구버전 호스트는 업그레이드 전까지 기존 체크아웃을 유지한다.
 - **Roam 보류:** [ROAM.md](ROAM.md) 읽기판까지만. 재개할 때 열어볼 첫 단계는 별도 환경에서 고정 배포물의 로컬 기동이며, 설치·설정·로그인·모델 호출은 아직 하지 않았다. [현황판](OPENRIG.md)은 읽기 전용 투영 제안만 있다.
 
 # NOW — 코디를 멈추지 않는 공용 기억 갱신

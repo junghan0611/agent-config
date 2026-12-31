@@ -64,7 +64,7 @@ Aside from the hook channel, the two surfaces are interchangeable. This is the r
 
 ### Code Mode: Pi and native Claude Code
 
-Code Mode changes how a model calls tools; it is not a separate chat turn or citizen. Pi's `codemode: on` keeps tools that are already directly exposed alongside the script tool. We keep that choice rather than switching to `only`: direct calls suit a single source read, and scripts can gather, filter or combine results before returning them. Exposure still depends on the tool. Native Claude Code's Code Mode takes a different approach: the model calls `REPL` and `Poll`, and the script calls the tools.
+Code Mode changes how a model calls tools; it is not a separate chat turn or citizen. This repo enables Pi's built-in tool with `defaultTools: ["+codemode"]` and leaves `codemode.mode` at its default, `on`. This keeps directly exposed tools alongside the script tool. We keep that choice rather than switching to `only`: direct calls suit a single source read, and scripts can gather, filter or combine results before returning them. Exposure still depends on the tool. Native Claude Code's Code Mode takes a different approach: the model calls `REPL` and `Poll`, and the script calls the tools.
 
 On 2026-12-31, Pi 1.12.0 with `pi-claude-code` and native Claude Code 2.1.358 used Claude Opus 5.6 for the same read-only probe: two reads and an intentionally failing Git command, called in parallel by one script. This was a comparison of the tool surfaces, not the models or ACP.
 
@@ -74,7 +74,7 @@ On 2026-12-31, Pi 1.12.0 with `pi-claude-code` and native Claude Code 2.1.358 us
 | Observed Bash failure | Fulfilled promise, numeric `exit_code: 128` | Fulfilled promise, `{ error: "Exit code 128\n…" }` from `tools.Bash` |
 | Other calls in the script | Both successful results remained | Both successful results remained |
 
-A fulfilled call is not proof the command succeeded; dispatch is not completion. No token or speed comparison was made. This Pi result does not certify Code Mode in pi-durable, which has a separate runtime and validation.
+A fulfilled call is not proof the command succeeded; dispatch is not completion. No token or speed comparison was made. This Pi result does not certify Code Mode in pi-durable. In a separate post-reopen probe on Entwurf 0.85.0, pi-durable's Code Mode `bash` result exposed a numeric `exitCode` (camelCase), not Pi's `exit_code`; see the [consumer receipt](../pi-durable/README.md#2027-01-01--installed-npm-0850-on-cyborg-after-the-recall-handoff).
 
 ### Pi with Claude Code as a model provider — opt-in trial
 

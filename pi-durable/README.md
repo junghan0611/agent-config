@@ -212,3 +212,10 @@ Source contract: [Entwurf #130](https://github.com/junghan0611/entwurf/issues/13
 - The SDK removed `Harness.taskGraph()` and `Conversation.viewState()`; `tests/driver.mjs` still called them, so 19 of 74 tests failed identically on Entwurf 0.80.0 (SDK 1.10.0) and 0.81.0 (SDK 1.11.0). The driver now reads `watchTaskGraph()` / `watch()` once and stops the watch. Two assertions follow the current SDK output: a graph node exposes `phase`, and argument errors say `expected` instead of `must be`. The shipped modules are unchanged.
 - Measured on cyborg against the installed npm package: `AGENT_CONFIG_ENTWURF_DIR=~/.local/lib/node_modules/@junghanacs/entwurf ./run.sh test:pi-durable` — **74/74, skip 0**, faux model and synthetic HOME. The updated driver was not run on 1.10.0 or older SDKs.
 - Not measured: an operating durable session reopened on 1.11.0, a vendor model turn, the TUI.
+
+### 2027-01-01 — installed npm 0.85.0 on cyborg, after the recall handoff
+
+- Cyborg moved from npm 0.82.0 to 0.85.0. The Pi SDK set stays at 1.12.0, so no session data moves to a newer SDK. `entwurf setup` against an empty scratch directory was green (Copilot absent, skipped), and the meta-bridge, Pi, agy and Codex doctors exited 0.
+- Measured with the aggregate at `9bd3ee0`: `AGENT_CONFIG_ENTWURF_DIR=~/.local/lib/node_modules/@junghanacs/entwurf ./run.sh test:pi-durable` — **74/74, skip 0**, faux model and synthetic HOME. The ingress cases see one `entwurf_recall` and no `durable_recall`.
+- Measured after the Cyborg coordinator reopened on 0.85.0 with `index.mjs`: the live tool list exposed `entwurf_recall` and `codemode`, not `durable_recall`. A literal search and entry read recovered an earlier user message from the same conversation. A read-only Code Mode shell probe returned separate `output` and numeric `exitCode` fields on a nonzero exit.
+- Not measured by these probes: recall initiation without prompting, performance, or TUI interaction.
