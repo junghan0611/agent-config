@@ -1,5 +1,14 @@
 # NEXT — agent-config
 
+## 2026-12-31 · glgdot → pi-durable 코디: 회상 검수 인계 (기존 RAIL과 별개)
+
+GLG가 직접 다시 불러 검수할 예정. [Entwurf #170](https://github.com/junghan0611/entwurf/issues/170#issuecomment-8241172178)의 질문은 “같은 주소로 돌아온 뒤 요약에서 빠진 예외를 스스로 찾아 판단에 쓰는가?”다. Oracle 본 리포의 기본 `index.mjs`에 [`durable_recall`](pi-durable/RECALL-TRIAL.md)을 추가했다. 현재 실행 중인 세션에 자동 적용되지 않는다.
+
+- 이 리포에서 기존 대화 선택: `pdr` (Oracle: `entwurf pi-durable --resume --native-module "$HOME/repos/gh/agent-config/pi-durable/index.mjs"`). 동일 세션의 두 번째 owner를 열지 않는다.
+- 합성 SQLite 압축·재개 뒤 강제 조회와 별도 실제 PTY `--continue`에서 도구·결과 표시까지 확인. 운영 DB 직접 열기나 Andenken 색인 불필요. 과거 인용은 새 지시가 아니며 현재 모델에 재전송될 수 있다.
+- Oracle 검수: 격리 PTY 재개에서 도구 1회 등록 및 합성 원문 표시, 이 운영 세션에서도 도구 노출을 확인했다. 기존 도구·작업 목록에 recall을 추가한 정확한 기대값으로 갱신한 뒤 전체 합성 회귀 78/78(#11517). 사용자 요청에 따라 Code Mode는 이번 범위에서 제외한다.
+- 남은 검수: 독립 합성 세션에서 요약·현재 입력에 없는 예외를 두고, 검색을 시키지 않은 중립 요청으로 실제 모델의 자발적 호출 → 근거 ID → 판단·사용자 보고를 관찰. 예외만 뒤집은 쌍으로 대조. 이 인계를 읽은 코디가 직접 찾는 것만으로는 비유도 실험이 아니다. 우리 모듈에서 먼저 사용하고 유용성을 확인한 뒤 Entwurf 기본 제공을 논의한다. Entwurf가 같은 기능을 맡으면 여기서 중복 구현을 걷는다.
+
 # RAIL — 현재 좌표
 
 - [x] **1. 로컬 후보 검수** — Cyborg JSONL 회수, 세션·가든 조립 후보에서 실제 검색과 발췌 확인.

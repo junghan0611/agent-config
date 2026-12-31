@@ -3,7 +3,7 @@
  * `--native-module` takes a single file.
  *
  * Entwurf supplies the native background badge. This aggregate adds env policy, background tools and explicit
- * review preparation. Dated supply/test scopes live in README.md; importing this file does not update a running app.
+ * review preparation plus current-conversation recall. Dated supply/test scopes live in README.md; importing this file does not update a running app.
  *
  *   entwurf pi-durable --provider <p> --model <m> --width task-wide \
  *     --native-module /abs/path/agent-config/pi-durable/index.mjs
@@ -18,8 +18,9 @@
 import env from "./env.mjs";
 import backgroundBash from "./background-bash.mjs";
 import review from "./review.mjs";
+import recall from "./recall.mjs";
 
-const parts = [env, backgroundBash, review];
+const parts = [env, backgroundBash, review, recall];
 const field = (key) => parts.flatMap((part) => part[key] ?? []);
 
 export default {

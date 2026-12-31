@@ -43,7 +43,7 @@ const request = async (args) => {
 };
 try {
 	const offered = (await state.root.agent(context)).tools.map((tool) => tool.name);
-	assert.deepEqual(offered, ["bash_background", "bash_background_check", "review"]);
+	assert.deepEqual(offered, ["bash_background", "bash_background_check", "review", "durable_recall"]);
 	const local = await request({ mode: "uncommitted" });
 	assert.match(local, /staged, unstaged AND untracked/);
 	assert.match(local, /Synthetic review guidelines/);

@@ -178,10 +178,12 @@ describe("units (this process)", () => {
 				["bash_background", "unsafe"],
 				["bash_background_check", "unsafe"],
 				["review", "unsafe"],
+				["durable_recall", null],
 			],
 		);
-		assert.deepEqual(agentConfig.tasks, ["agent-config.bash-background"]);
-		for (const key of ["sections", "hooks", "wraps"]) assert.deepEqual(agentConfig[key], []);
+		assert.deepEqual(agentConfig.tasks, ["agent-config.bash-background", "agent-config.recall"]);
+		assert.deepEqual(agentConfig.sections, [{ key: "durable_recall" }]);
+		for (const key of ["hooks", "wraps"]) assert.deepEqual(agentConfig[key], []);
 	});
 });
 

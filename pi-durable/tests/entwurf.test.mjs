@@ -160,8 +160,8 @@ describe("index.mjs (env + background-bash + review) through the same ingress", 
 			assert.deepEqual(trace.opened.names, ["entwurf", "agent-config"]);
 			assert.deepEqual(trace.installed[1], {
 				name: "agent-config",
-				tools: ["bash_background", "bash_background_check", "review"],
-				tasks: ["agent-config.bash-background"],
+				tools: ["bash_background", "bash_background_check", "review", "durable_recall"],
+				tasks: ["agent-config.bash-background", "agent-config.recall"],
 			});
 			assert.deepEqual(trace.specs, [{ LOADED: "yes", OPENROUTER_API_KEY: false }]);
 		});

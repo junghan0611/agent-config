@@ -2,6 +2,10 @@
 
 **접점은 entwurf, 집의 정책은 agent-config.** `--native-module`과 native BG 배지를 소비하는 env-first 레퍼런스 구현이다. 현행 runtime/SDK 공급 계약은 [Entwurf의 native durable 설치 안내](https://github.com/junghan0611/entwurf/blob/v2026.10.27-herdr.0.45.0/README.md#native-durable-pi-durable)가 소유한다 — 2026-10-27 읽은 source는 **0.45.0 / Pi SDK 1.4.0**이다. 이 집은 버전을 pin하거나 runtime/SDK를 설치하지 않는다. durable을 한 번 만들고 같은 대화를 계속 다시 여는 사용을 위한 것으로, 두 번째 하네스나 Pi 확장 호환층이 아니다. 공급 계약·날짜 붙은 소비자 검사·이미 실행 중인 loaded runtime의 인증은 서로 다르다.
 
+## Current conversation recall (default aggregate)
+
+[회상 검수 및 제한](RECALL-TRIAL.md) · 기본 `index.mjs`에 env·BG·review와 `durable_recall`을 함께 제공한다. Oracle에서는 기존 `pdr`로 대화를 선택한다. `with-recall.mjs`는 같은 모듈을 다시 내보내는 호환 경로다. 실행 중 자동 적용되지 않으며 재개할 때도 같은 모듈을 지정한다.
+
 ## Launch and lifetime
 
 Prerequisite for the env + background aggregate `index.mjs`: an Entwurf durable installation meeting the supplier's [current native setup contract](https://github.com/junghan0611/entwurf/blob/v2026.10.27-herdr.0.45.0/docs/setup-clean-host.md#2b-optional-native-durable-pi-durable). The source read on 2026-10-27 supplies nine exact Pi **1.4.0** SDK members; version selection, coherence and installation belong to Entwurf, not a second pin in this consumer. The tools return native `ToolExecutionResult.output`, with no `content` fallback. Entwurf owns the emitted app carrier, native footer and loader; agent-config installs none of them. Upgrading ordinary Pi alone does not supply this durable app. The old fixed-XDG source-runtime route has no fallback.
@@ -26,7 +30,7 @@ entwurf pi-durable --continue \
 
 | File/export | Contract |
 |---|---|
-| `index.mjs` default | The documented aggregate for `--native-module` and the GLG-authorized `pdc` reopen: imports `env.mjs` **first**, then merges env, background-bash and review into `{ name: "agent-config", tools, sections, hooks, wraps, tasks }`; no automatic runtime reload |
+| `index.mjs` default | The documented aggregate for `--native-module` and the GLG-authorized `pdc` reopen: imports `env.mjs` **first**, then merges env, background-bash, review and recall into `{ name: "agent-config", tools, sections, hooks, wraps, tasks }`; no automatic runtime reload |
 | `review.mjs` default | `{ name: "agent-config-review", tools: [review] }`; explicit review preparation in the current conversation, no import-time IO, model call or lifecycle action. Included in `index.mjs`; standalone use omits env/BG |
 | `background-bash.mjs` default | `{ name: "agent-config-background-bash", tools: [bash_background, bash_background_check], tasks: [agent-config.bash-background] }`; plain objects, no SDK import, nothing done at import |
 | `env.mjs` default | Native extension object `{ name: "agent-config-env" }`; no hooks or SDK imports. Still usable alone, env-only |
