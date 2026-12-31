@@ -45,6 +45,8 @@ Two surfaces, because there are two config reads. Native Claude Code reads `~/.c
 
 `merge_settings` is EXISTING-WINS, so this pin only **fills** the key on a device that lacks it. A device already carrying `"default"` keeps it and `setup` emits a divergence warning instead — clear the key from the live file to let the new default land.
 
+**Code Mode is on by default (2026-12-31).** Both files set `env.CLAUDE_CODE_EXPERIMENTAL_CODE_MODE: "1"`. The feature is experimental and off upstream; with it, Claude writes JavaScript that makes the tool calls ([docs](https://code.claude.com/docs/en/code-mode)). Measured on one workstation with Claude Code 2.1.358: `entwurf_self`, `entwurf_v2` and `entwurf_inbox_read` work from a script, a mailbox doorbell wakes an idle session, `entwurf_resume_call` reopens the session under the same garden id still in Code Mode, and a shell-based skill runs. Mail to and from Pi or Codex was not tested in Code Mode. A session started without Code Mode resumes without it; a Code Mode session is refused on resume while the variable is off. Claude in Chrome and Remote Control are unavailable in Code Mode, so start those sessions with `CLAUDE_CODE_EXPERIMENTAL_CODE_MODE=0`: a `0` in any one place wins.
+
 **The split is deliberate and settled (2026-08-08, with entwurf's steward) — this key stays here.** The dividing line is blast radius, not key tidiness:
 
 | Layer | Owner | Why |
