@@ -4,7 +4,7 @@
 
 ## Current conversation recall (default aggregate)
 
-[회상 검수 및 제한](RECALL-TRIAL.md) · 기본 `index.mjs`에 env·BG·review와 `durable_recall`을 함께 제공한다. Oracle에서는 기존 `pdr`로 대화를 선택한다. `with-recall.mjs`는 같은 모듈을 다시 내보내는 호환 경로다. 실행 중 자동 적용되지 않으며 재개할 때도 같은 모듈을 지정한다.
+Entwurf 0.85.0 supplies `entwurf_recall` directly, with no recall flag. Keep using `index.mjs` for env, background Bash and review; the temporary consumer recall and `with-recall.mjs` are retired. On an older host that still needs the trial, keep its pre-handoff checkout and launch path until upgrading that host. [Historical trial](RECALL-TRIAL.md).
 
 ## Launch and lifetime
 
@@ -30,7 +30,7 @@ entwurf pi-durable --continue \
 
 | File/export | Contract |
 |---|---|
-| `index.mjs` default | The documented aggregate for `--native-module` and the GLG-authorized `pdc` reopen: imports `env.mjs` **first**, then merges env, background-bash, review and recall into `{ name: "agent-config", tools, sections, hooks, wraps, tasks }`; no automatic runtime reload |
+| `index.mjs` default | The documented aggregate for `--native-module` and the GLG-authorized `pdc` reopen: imports `env.mjs` **first**, then merges env, background-bash and review into `{ name: "agent-config", tools, sections, hooks, wraps, tasks }`; no automatic runtime reload |
 | `review.mjs` default | `{ name: "agent-config-review", tools: [review] }`; explicit review preparation in the current conversation, no import-time IO, model call or lifecycle action. Included in `index.mjs`; standalone use omits env/BG |
 | `background-bash.mjs` default | `{ name: "agent-config-background-bash", tools: [bash_background, bash_background_check], tasks: [agent-config.bash-background] }`; plain objects, no SDK import, nothing done at import |
 | `env.mjs` default | Native extension object `{ name: "agent-config-env" }`; no hooks or SDK imports. Still usable alone, env-only |

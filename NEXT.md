@@ -9,7 +9,7 @@
 
 ## 별도 레인 — 같은 대화의 원문 회상 / Roam
 
-- **`durable_recall` 다음 검수:** [Entwurf #170](https://github.com/junghan0611/entwurf/issues/170#issuecomment-8241172178) · [실행 경계](pi-durable/RECALL-TRIAL.md). 독립 합성 세션 두 개에서 요약에 없는 예외만 서로 뒤집고, 검색을 시키지 않은 중립 요청으로 자발적 호출·근거 ID·판단 차이를 관찰한다. 실사용 보고나 명시 조회와 별개다. Code Mode·운영 DB 직접 열기는 이번 검수 범위가 아니다. 유용성을 확인한 뒤 Entwurf 기본 제공을 논의하고, 본체가 맡으면 여기서 중복을 걷는다.
+- **회상 이관 완료:** Entwurf 0.85.0에 `entwurf_recall` 기본 내장. Oracle 재개 세션에서 새 도구와 Code Mode 노출을 확인했고, agent-config의 임시 구현은 [실험 기록과 옛 태그](pi-durable/RECALL-TRIAL.md)에 남긴 뒤 현재 모듈에서 걷었다. 런처·DB 변경 없음. 구버전 호스트는 업그레이드 전까지 기존 체크아웃을 유지한다.
 - **Roam 보류:** [ROAM.md](ROAM.md) 읽기판까지만. 재개할 때 열어볼 첫 단계는 별도 환경에서 고정 배포물의 로컬 기동이며, 설치·설정·로그인·모델 호출은 아직 하지 않았다. [현황판](OPENRIG.md)은 읽기 전용 투영 제안만 있다.
 
 # NOW — 코디를 멈추지 않는 공용 기억 갱신

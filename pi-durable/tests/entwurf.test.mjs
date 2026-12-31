@@ -22,7 +22,7 @@
  */
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { homedir, tmpdir } from "node:os";
 import path from "node:path";
 import { after, describe, it } from "node:test";
@@ -50,6 +50,22 @@ const skip = missing.length > 0 && "entwurf-checkout-missing (see the prerequisi
 it("[prerequisite] a built Entwurf checkout is present", () => {
 	assert.deepEqual(missing, [], `entwurf-checkout-missing: ${missing.join(", ")}`);
 });
+
+function assertIngress(trace, box, label, consumer) {
+	const { version } = JSON.parse(readFileSync(path.join(ENTWURF, "package.json"), "utf8"));
+	const [major, minor] = version.split(".").map(Number);
+	assert.ok(Number.isInteger(major) && Number.isInteger(minor), `invalid Entwurf version: ${version}`);
+	const bundledRecall = major > 0 || minor >= 85;
+	const bundled = bundledRecall ? ["entwurf-recall"] : [];
+	assert.deepEqual(trace.opened, {
+		cwd: box.cwd,
+		continueSession: label === "--continue",
+		names: ["entwurf", ...bundled, consumer.name],
+	});
+	assert.deepEqual(trace.installed.find((ext) => ext.name === consumer.name), consumer);
+	assert.equal(trace.installed.flatMap((ext) => ext.tools).filter((name) => name === "entwurf_recall").length, Number(bundledRecall));
+	assert.ok(!trace.installed.some((ext) => ext.tools.includes("durable_recall")));
+}
 
 const roots = [];
 after(() => {
@@ -138,7 +154,7 @@ describe("env.mjs through Entwurf's --native-module ingress", { skip }, () => {
 			const trace = node(box, inherited, seamScript(box.root, argv));
 			assert.deepEqual(trace.events, ["loadTui", "open", "tui"]);
 			assert.deepEqual(trace.atTui, { LOADED: "yes", OPENROUTER_API_KEY: false, GEMINI_API_KEY: false });
-			assert.deepEqual(trace.opened, { cwd: box.cwd, continueSession: label === "--continue", names: ["entwurf", "agent-config-env"] });
+			assertIngress(trace, box, label, { name: "agent-config-env", tools: [], tasks: [] });
 			assert.equal(trace.cwd, box.cwd);
 			// The bridge spawn SPEC built from process.env (not the bridge child's actual inheritance).
 			assert.deepEqual(trace.specs, [{ LOADED: "yes", OPENROUTER_API_KEY: false }]);
@@ -157,11 +173,10 @@ describe("index.mjs (env + background-bash + review) through the same ingress", 
 			const trace = node(box, { OPENROUTER_API_KEY: SYNTHETIC }, seamScript(box.root, argv));
 			assert.deepEqual(trace.events, ["loadTui", "open", "tui"]);
 			assert.deepEqual(trace.atTui, { LOADED: "yes", OPENROUTER_API_KEY: false, GEMINI_API_KEY: false });
-			assert.deepEqual(trace.opened.names, ["entwurf", "agent-config"]);
-			assert.deepEqual(trace.installed[1], {
+			assertIngress(trace, box, label, {
 				name: "agent-config",
-				tools: ["bash_background", "bash_background_check", "review", "durable_recall"],
-				tasks: ["agent-config.bash-background", "agent-config.recall"],
+				tools: ["bash_background", "bash_background_check", "review"],
+				tasks: ["agent-config.bash-background"],
 			});
 			assert.deepEqual(trace.specs, [{ LOADED: "yes", OPENROUTER_API_KEY: false }]);
 		});

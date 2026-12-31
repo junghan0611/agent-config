@@ -1,4 +1,6 @@
-# Current-conversation recall in the default aggregate
+# Current-conversation recall trial (historical)
+
+Entwurf 0.85.0 now supplies `entwurf_recall` directly. The trial implementation and its dedicated tests were retired from this checkout; the [original snapshot](https://github.com/junghan0611/agent-config/tree/v2026.12.31-recall.1/pi-durable) preserves them. The launch and test details below describe that snapshot, not current setup instructions.
 
 Oracle: `pdr` in the project directory uses `entwurf pi-durable --resume --native-module "$HOME/repos/gh/agent-config/pi-durable/index.mjs"`. No shell changes. For new sessions pass that same native module. The original `with-recall.mjs` path is a compatibility re-export. This is not an Entwurf built-in. Tested runtime: Node 24.22.3 (`RegExp.escape`), Entwurf a91dc8ee, pi-durable 1.12.0. Do not open a second owner for an active conversation. Restart when idle; old tool results persist.
 
