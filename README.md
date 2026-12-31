@@ -16,6 +16,14 @@
 
 Pi and the native harnesses execute sessions. [Entwurf](https://github.com/junghan0611/entwurf) owns garden-id addressing, visible session lifecycle, delivery and the runtime adapters it supports. This repository owns the shared skill definitions and tests configuration, hooks and wiring on a daily-use installation before passing proven changes to their owners. [Entwurf consumer reference](docs/entwurf-consumer.md) · [Resident's note](https://notes.junghanacs.com/botlog/20260312T174622)
 
+## Working Environment Map
+
+![Where agents live and what connects them: shared skills for Pi, pi-durable, Claude Code and Codex, separate Pi extension surfaces, Herdr and tmux terminal access, and OpenClaw bots on a remote server. Cloudflare Pi Durable is a past trial; Roam and the proposed cross-host routes are not live connections.](docs/diagrams/agent-config-map.svg)
+
+**agent-config equips the harnesses; Herdr and tmux reach their terminals; Entwurf addresses and delivers messages to supported agents.** The diagram separates workflows in use, a past Cloudflare trial, and possible connections. It is not a live inventory.
+
+[Harness support](docs/harness-surfaces.md#harness-support) · [Herdr and tmux](herdr/app/README.md) · [Entwurf](docs/entwurf-consumer.md) · [Cloudflare example](https://github.com/earendil-works/pi-durable-cloudflare) · [Roam](ROAM.md) · [OpenRig observation](OPENRIG.md#2026-12-31-studio와-내-에이전트-현황판--같은-화면-다른-소유권) · [Diagram source](docs/diagrams/agent-config-map.py)
+
 ## Why This Exists
 
 The same profile gives different models a common way to work with GLG. Shared skills make familiar tools available across supported harnesses. Session recap and semantic recall let agents revisit the evidence and conditions behind earlier decisions after a session or device changes. Andenken owns the memory engine and indexing. This repository owns the consumer tools and evaluates how well they recover useful context. [Profile Harness](https://notes.junghanacs.com/botlog/20260228T075300/) · [Memory and sessions](docs/memory-and-sessions.md)
@@ -31,7 +39,7 @@ Operating notes, ownership boundaries and dated observations live under [`docs/`
 | [docs/pi-extensions.md](docs/pi-extensions.md) | Every Pi extension, the skill-vs-extension boundary, third-party Pi packages, and the reasoning behind `heartbeat`, `autopilot` and `background-bash` |
 | [docs/skills.md](docs/skills.md) | Linked skills, binary skills and their provenance gate, web-search and code-surface notes, and the LSP-style skill doc principle |
 | [docs/memory-and-sessions.md](docs/memory-and-sessions.md) | The andenken memory axes, `/new` + `/recall` session continuity, compaction surfaces, session-original versioning with git-annex, and the public-verification policy for session evidence |
-| [docs/runtime-bench.md](docs/runtime-bench.md) | Why the bench is self-sufficient and the ten bench subjects, with links to each root `NAME.md` matrix |
+| [docs/runtime-bench.md](docs/runtime-bench.md) | Why the bench is self-sufficient and which subjects it tracks, with links to the root observation files |
 | [docs/setup.md](docs/setup.md) | What `./run.sh setup` does and deliberately does not do, and the shell helper examples (`pia`, `pit`, `pdt`, `pdc`, …) |
 
 Former README sections keep their anchor names here, so an old `README.md#…` link still lands on a pointer:

@@ -124,3 +124,22 @@ gh api repos/mvschwarz/openrig/releases/latest --jq '"\(.tag_name) \(.published_
 git -C ~/repos/3rd/openrig show origin/HEAD:packages/daemon/src/adapters/pi-runtime-adapter.ts | sed -n 1,10p   # TUI-native Pi?
 git -C ~/repos/3rd/openrig grep -n -i 'durable' origin/HEAD -- packages/daemon/src/adapters | head   # pi-durable adapter?
 ```
+
+## [2026-12-31] Studio와 내 에이전트 현황판 — 같은 화면, 다른 소유권
+
+GLG가 [하네스 아키텍처 그림](README.md#working-environment-map)을 보고 “숫자 넣고 움직이게 하면 나의 에이전트 현황판”이 되겠다고 했다. 이번 관측의 질문은 **누가 어디서 일하는지 한 화면에 보여주되, 대시보드가 그 에이전트의 운영자까지 될 필요가 있는가?**다.
+
+| 무엇을 봤나 | 지금 읽힌 것 |
+|---|---|
+| **배포 / 소스** | GitHub Releases에서 [v0.8.6](https://github.com/mvschwarz/openrig/releases/tag/v0.8.6) 확인(12/29 UTC, `93092072`). 별도로 관측한 기본 브랜치 `64739a61`을 릴리스 내용으로 읽지 않는다. 설치·실행·테스트 0. |
+| **Studio** | [v0.8.0 릴리스](https://github.com/mvschwarz/openrig/releases/tag/v0.8.0)에서 Studio가 기본 웹 화면이 됐다. [v0.8.6 README](https://github.com/mvschwarz/openrig/blob/93092072d923c2946c4e75f6c83112696cbab7e4/README.md)는 에이전트·터미널·Needs you·Work를 한곳에 둔다. 릴리스 노트는 짝지은 다른 컴퓨터의 질문도 권한을 켜면 모아 볼 수 있다고 설명한다. 이는 읽기 전용 그림이 아니라 OpenRig가 운영하는 작업판이다. |
+| **주소와 런타임** | 같은 태그의 [routing 문서](https://github.com/mvschwarz/openrig/blob/93092072d923c2946c4e75f6c83112696cbab7e4/docs/reference/lore-routing.md#L45)는 여전히 `<seat>@<rig>`를 자리로 정의한다. [Pi adapter](https://github.com/mvschwarz/openrig/blob/93092072d923c2946c4e75f6c83112696cbab7e4/packages/daemon/src/adapters/pi-runtime-adapter.ts#L6-L14)는 여전히 `pi --mode rpc` runner와 TUI-native 계약을 구분한다. Studio가 생겼다고 garden id나 native Pi 생명주기를 소유하는 것은 아니다. |
+| **미관측 표현** | v0.8.6 릴리스 노트는 `rig ps --all-hosts`의 도달 실패, 응답 없는 터미널의 `not_answering`, 오래된 공급자 판독의 `unknown`을 각각 표기한다고 설명한다. 가져올 아이디어는 그 상태들을 0이나 정상으로 접지 않는 것. 실동작은 이번에 검증하지 않았다. |
+
+**우리 쪽 제안 — 투영부터.** README에는 실제 세션이나 기기별 수를 넣지 않고, 같은 배치를 로컬 읽기 전용 현황판의 가설로 둔다. Entwurf는 지원되는 시민의 ID·rail·lifecycle·delivery 사실, Herdr Core는 자기 터미널과 작업 상태를 소유한다. OpenClaw, 과거 Cloudflare 실험, Roam 후보는 따로 표시하며, 권위 있는 상태원이 없는 후보나 연결은 운영 집계에서 제외한다. [Entwurf 소비자 계약](docs/entwurf-consumer.md) · [Herdr 관측](HERDR.md) · [Roam 후보](ROAM.md).
+
+**첫 화면의 단위는 전 세계 합계가 아니라 거처별 ‘마지막으로 확인한 것’이다.** [Entwurf 소비자 계약](docs/entwurf-consumer.md)과 설치 CLI의 `entwurf help peer-facts`를 읽어보면, `peer-facts`는 로컬 저장소의 시민 기록과 rail별 `liveness`·`receiver`·`placement`를 반환한다. 이 셋을 더해 online 총계를 만들지 않는다. `Working`·`Done`은 신뢰할 수 있는 Herdr Core 상태가 있을 때만 별도 표기하고, 배달 영수증은 작업 완료로 세지 않는다.
+
+아스트라와 정리한 첫 투영은 **로컬 단면 하나 + 출처 + 수집 시각 + 관측 범위**다. 같은 출처·범위에서 성공한 두 단면만 비교해 목록에 새로 보임·빠짐과 상태 변화를 표시한다. 이는 출생·종료를 뜻하지 않는다. 다른 기기는 각각 근거가 생기기 전까지 `미관측`이며, 오래된 값은 마지막 성공 시각을 남긴다. 처음 클릭해서 열리는 것은 선별된 목록과 근거뿐이다. 공개 README에는 고정 구조만 두고, 개인 ID·경로·세션 본문이나 사적인 실시간 현황을 싣지 않는다.
+
+이 리포가 맡는 것은 표현과 검증이다. 원본 사실에 관측 범위나 시각이 더 필요하다는 것이 드러나면 Entwurf 담당에게 계약 후보로 넘긴다. 이동·부름·재개·배달은 기존 소유면에 남는다. 새 수집기·데몬·명령 UI는 이번 관측에서 구현하지 않았다.

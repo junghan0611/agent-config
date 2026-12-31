@@ -1,0 +1,171 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 716" role="img" aria-labelledby="t d" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, 'Noto Sans', sans-serif">
+<title id="t">Where my agents live, and what connects them</title><desc id="d">agent-config shares skills across supported harnesses, with classic Pi extensions and distinct pi-durable native modules. Herdr and tmux are terminal surfaces; Entwurf addresses supported agents, including OpenClaw bots. Cloudflare Pi Durable is a past trial; Roam and cross-host routes shown here are possibilities.</desc>
+<rect width="1200" height="716" rx="14" fill="#0d1117"/>
+<text x="20" y="45" font-size="29" fill="#f2f5f9" font-weight="700">Where my agents live, and what connects them</text>
+<text x="20" y="70" font-size="17" fill="#b4bfcc">agent-config equips them. Entwurf lets them talk. The gaps are what I might build next.</text>
+<rect x="824" y="38" width="34" height="22" rx="5" fill="#151b24" stroke="#b4bfcc" stroke-width="2.2"/>
+<text x="866" y="55" font-size="16" fill="#f2f5f9">in use</text>
+<rect x="955" y="38" width="34" height="22" rx="5" fill="#231a22" stroke="#ff9fb8" stroke-width="2.2" stroke-dasharray="9 5"/>
+<text x="997" y="55" font-size="16" fill="#f2f5f9">tried</text>
+<rect x="1061" y="38" width="34" height="22" rx="5" fill="#1b1a2b" stroke="#b9a6ff" stroke-width="2.2" stroke-dasharray="2 5" stroke-linecap="round"/>
+<text x="1103" y="55" font-size="16" fill="#f2f5f9">possible</text>
+<rect x="20" y="84" width="618" height="58" rx="9" fill="#1f2733" stroke="#3b4656" stroke-width="1.8"/>
+<text x="34" y="109" font-size="19" fill="#f2f5f9" font-weight="700">Herdr App</text>
+<text x="150" y="109" font-size="16" fill="#f2f5f9">one view of linked machines</text>
+<text x="34" y="130" font-size="15" fill="#b4bfcc">Local Core · remote Core over SSH · tmux work sessions</text>
+<rect x="646" y="84" width="218" height="58" rx="9" fill="#1f2733" stroke="#3b4656" stroke-width="1.8"/>
+<text x="658" y="109" font-size="17" fill="#f2f5f9" font-weight="700">Telegram and web</text>
+<text x="658" y="130" font-size="15" fill="#b4bfcc">where I talk to the bots</text>
+<rect x="872" y="84" width="162" height="58" rx="9" fill="#231a22" stroke="#ff9fb8" stroke-width="1.8" stroke-dasharray="9 5"/>
+<text x="884" y="109" font-size="17" fill="#f2f5f9" font-weight="700">Browser, CLI</text>
+<text x="884" y="130" font-size="15" fill="#b4bfcc">one shared chat</text>
+<rect x="1042" y="84" width="138" height="58" rx="9" fill="#1b1a2b" stroke="#b9a6ff" stroke-width="1.8" stroke-dasharray="2 5" stroke-linecap="round"/>
+<text x="1054" y="109" font-size="17" fill="#f2f5f9" font-weight="700">Browser</text>
+<text x="1054" y="130" font-size="15" fill="#b4bfcc">docs and canvas</text>
+<rect x="20" y="150" width="470" height="252" rx="9" fill="#151b24" stroke="#3b4656" stroke-width="1.8"/>
+<text x="32" y="173" font-size="16" fill="#f2f5f9" font-weight="700">Workstation · supported harnesses</text>
+<rect x="498" y="150" width="140" height="252" rx="9" fill="#151b24" stroke="#3b4656" stroke-width="1.8"/>
+<text x="508" y="173" font-size="16" fill="#f2f5f9" font-weight="700">More machines</text>
+<rect x="28" y="184" width="94" height="138" rx="9" fill="#1f2733" stroke="#3b4656" stroke-width="1.8"/>
+<circle cx="75.0" cy="216" r="20" fill="#0d1117" stroke="#f2f5f9" stroke-width="2"/>
+<text x="75.0" y="223" font-size="22" fill="#f2f5f9" font-weight="700" text-anchor="middle">π</text>
+<text x="75.0" y="267" font-size="17" fill="#f2f5f9" font-weight="700" text-anchor="middle">Pi</text>
+<text x="75.0" y="289" font-size="15" fill="#b4bfcc" text-anchor="middle">native TUI</text>
+<text x="75.0" y="308" font-size="15" fill="#b4bfcc" text-anchor="middle">extensions</text>
+<rect x="130" y="184" width="114" height="138" rx="9" fill="#1f2733" stroke="#3b4656" stroke-width="1.8"/>
+<circle cx="187.0" cy="216" r="20" fill="#0d1117" stroke="#f2f5f9" stroke-width="2"/>
+<circle cx="187.0" cy="216" r="25" fill="none" stroke="#5cd6e0" stroke-width="2.4" stroke-dasharray="118 40" stroke-linecap="round"/>
+<text x="187.0" y="223" font-size="22" fill="#f2f5f9" font-weight="700" text-anchor="middle">π</text>
+<text x="187.0" y="267" font-size="17" fill="#f2f5f9" font-weight="700" text-anchor="middle">pi-durable</text>
+<text x="187.0" y="289" font-size="15" fill="#b4bfcc" text-anchor="middle">native TUI</text>
+<text x="187.0" y="308" font-size="15" fill="#b4bfcc" text-anchor="middle">durable module</text>
+<rect x="252" y="184" width="122" height="138" rx="9" fill="#1f2733" stroke="#3b4656" stroke-width="1.8"/>
+<circle cx="313.0" cy="216" r="20" fill="#0d1117" stroke="#f2f5f9" stroke-width="2"/>
+<path d="M313.0 206v20M304.3 211l17.4 10M304.3 221l17.4 -10" stroke="#f2f5f9" stroke-width="2.8" stroke-linecap="round"/>
+<text x="313.0" y="267" font-size="17" fill="#f2f5f9" font-weight="700" text-anchor="middle">Claude Code</text>
+<text x="313.0" y="289" font-size="15" fill="#b4bfcc" text-anchor="middle">native CLI</text>
+<text x="313.0" y="308" font-size="15" fill="#b4bfcc" text-anchor="middle">skill links</text>
+<rect x="382" y="184" width="100" height="138" rx="9" fill="#1f2733" stroke="#3b4656" stroke-width="1.8"/>
+<circle cx="432.0" cy="216" r="20" fill="#0d1117" stroke="#f2f5f9" stroke-width="2"/>
+<text x="432.0" y="223" font-size="17" fill="#f2f5f9" font-weight="700" text-anchor="middle">&gt;_</text>
+<text x="432.0" y="267" font-size="17" fill="#f2f5f9" font-weight="700" text-anchor="middle">Codex CLI</text>
+<text x="432.0" y="289" font-size="15" fill="#b4bfcc" text-anchor="middle">native CLI</text>
+<text x="432.0" y="308" font-size="15" fill="#b4bfcc" text-anchor="middle">skill links</text>
+<rect x="506" y="184.0" width="124" height="31.8" rx="7" fill="#1f2733" stroke="#3b4656" stroke-width="1.8"/>
+<text x="568.0" y="205.5" font-size="16" fill="#f2f5f9" text-anchor="middle">Remote PTYs</text>
+<rect x="506" y="219.4" width="124" height="31.8" rx="7" fill="#1f2733" stroke="#3b4656" stroke-width="1.8"/>
+<text x="568.0" y="240.9" font-size="16" fill="#f2f5f9" text-anchor="middle">Herdr Core</text>
+<rect x="506" y="254.8" width="124" height="31.8" rx="7" fill="#1f2733" stroke="#3b4656" stroke-width="1.8"/>
+<text x="568.0" y="276.3" font-size="16" fill="#f2f5f9" text-anchor="middle">tmux</text>
+<rect x="506" y="290.2" width="124" height="31.8" rx="7" fill="#1f2733" stroke="#3b4656" stroke-width="1.8"/>
+<text x="568.0" y="311.7" font-size="16" fill="#f2f5f9" text-anchor="middle">Native agents</text>
+<rect x="28" y="330" width="216" height="64" rx="9" fill="#2c2515" stroke="#f2c14e" stroke-width="1.8"/>
+<text x="40" y="356" font-size="18" fill="#f2c14e" font-weight="700">Two runtime hooks</text>
+<text x="40" y="379" font-size="14" fill="#f2f5f9">Classic Pi ≠ durable module</text>
+<rect x="252" y="330" width="230" height="64" rx="9" fill="#2c2515" stroke="#f2c14e" stroke-width="1.8"/>
+<text x="264" y="356" font-size="18" fill="#f2c14e" font-weight="700">Settings</text>
+<text x="264" y="379" font-size="15" fill="#f2f5f9">merged, not overwritten</text>
+<rect x="506" y="330" width="124" height="64" rx="9" fill="#2c2515" stroke="#f2c14e" stroke-width="1.8"/>
+<text x="518" y="356" font-size="16" fill="#f2c14e" font-weight="700">Per host</text>
+<text x="518" y="379" font-size="14" fill="#f2f5f9">scoped setup</text>
+<rect x="646" y="150" width="218" height="252" rx="9" fill="#151b24" stroke="#3b4656" stroke-width="1.8"/>
+<text x="658" y="173" font-size="16" fill="#f2f5f9" font-weight="700">Oracle Cloud · Linux</text>
+<path d="M675 201v-6" stroke="#f2f5f9" stroke-width="2.4" stroke-linecap="round"/><circle cx="675" cy="194" r="2.6" fill="#f2f5f9"/><rect x="661" y="201" width="28" height="22" rx="7" fill="none" stroke="#f2f5f9" stroke-width="2.4"/><circle cx="669.5" cy="212" r="2.4" fill="#f2f5f9"/><circle cx="680.5" cy="212" r="2.4" fill="#f2f5f9"/>
+<text x="700" y="217" font-size="15" fill="#b4bfcc">Persistent bot homes</text>
+<text x="658" y="259" font-size="22" fill="#f2f5f9" font-weight="700">OpenClaw bots</text>
+<text x="658" y="284" font-size="15" fill="#b4bfcc">Telegram conversations</text>
+<text x="658" y="304" font-size="15" fill="#b4bfcc">and Entwurf addressing.</text>
+<text x="658" y="324" font-size="15" fill="#b4bfcc">Backend example:</text>
+<text x="658" y="344" font-size="15" fill="#b4bfcc">Claude CLI · Fable</text>
+<rect x="654" y="356" width="202" height="38" rx="9" fill="#1f2733" stroke="#3b4656" stroke-width="1.8"/>
+<text x="664" y="380" font-size="15" fill="#f2f5f9">Scheduled wake-ups</text>
+<rect x="872" y="150" width="162" height="252" rx="9" fill="#231a22" stroke="#ff9fb8" stroke-width="1.8" stroke-dasharray="9 5"/>
+<text x="884" y="173" font-size="16" fill="#f2f5f9" font-weight="700">Cloudflare</text>
+<path d="M910 228a15 15 0 0 1 3 -30a22 22 0 0 1 42 -4a17 17 0 0 1 24 16a9.500 9.500 0 0 1 -4 18z" fill="none" stroke="#ff9fb8" stroke-width="2.4" stroke-linejoin="round"/>
+<text x="947" y="221" font-size="21" fill="#f2f5f9" font-weight="700" text-anchor="middle">π</text>
+<text x="884" y="259" font-size="22" fill="#f2f5f9" font-weight="700">pi-durable</text>
+<text x="884" y="284" font-size="15" fill="#b4bfcc">in a Durable</text>
+<text x="884" y="304" font-size="15" fill="#b4bfcc">Object. It gave</text>
+<text x="884" y="324" font-size="15" fill="#b4bfcc">real answers in</text>
+<text x="884" y="344" font-size="15" fill="#b4bfcc">October 2026.</text>
+<rect x="880" y="356" width="146" height="38" rx="9" fill="#0d1117" stroke="#ff9fb8" stroke-width="1.8" stroke-dasharray="9 5"/>
+<text x="890" y="380" font-size="14" fill="#f2f5f9">Trial, not a rollout</text>
+<rect x="1042" y="150" width="138" height="252" rx="9" fill="#1b1a2b" stroke="#b9a6ff" stroke-width="1.8" stroke-dasharray="2 5" stroke-linecap="round"/>
+<text x="1054" y="173" font-size="16" fill="#f2f5f9" font-weight="700">A candidate</text>
+<rect x="1072" y="186" width="76" height="42" rx="6" fill="none" stroke="#b9a6ff" stroke-width="2.4"/><path d="M1072 197h76" stroke="#b9a6ff" stroke-width="2.4"/><path d="M1084 208h26M1084 217h16" stroke="#b9a6ff" stroke-width="2.4" stroke-linecap="round"/><path d="M1122 206l13 5 -6 3 -2 6z" fill="#f2f5f9"/>
+<text x="1054" y="259" font-size="22" fill="#f2f5f9" font-weight="700">Pi Roam</text>
+<text x="1054" y="284" font-size="15" fill="#b4bfcc">A person and</text>
+<text x="1054" y="304" font-size="15" fill="#b4bfcc">an agent edit</text>
+<text x="1054" y="324" font-size="15" fill="#b4bfcc">the same page.</text>
+<text x="1054" y="344" font-size="15" fill="#b4bfcc">Still an alpha.</text>
+<rect x="1050" y="356" width="122" height="38" rx="9" fill="#0d1117" stroke="#b9a6ff" stroke-width="1.8" stroke-dasharray="2 5" stroke-linecap="round"/>
+<text x="1060" y="380" font-size="15" fill="#f2f5f9">Not installed</text>
+<rect x="20" y="410" width="844" height="70" rx="9" fill="#f2c14e" stroke="none" stroke-width="1.8"/>
+<text x="36" y="455" font-size="30" fill="#1a1405" font-weight="700">agent-config</text>
+<text x="262" y="440" font-size="19" fill="#1a1405" font-weight="700">Shared skills, one source of truth</text>
+<text x="262" y="464" font-size="15.5" fill="#1a1405">memory search · notes · commits · mail and Teams · web search · DMs to me</text>
+<rect x="872" y="410" width="162" height="70" rx="9" fill="#0d1117" stroke="#ff9fb8" stroke-width="1.8" stroke-dasharray="9 5"/>
+<text x="886" y="440" font-size="16" fill="#f2f5f9">Shared skills:</text>
+<text x="886" y="462" font-size="16" fill="#f2f5f9">not verified</text>
+<rect x="1042" y="410" width="138" height="70" rx="9" fill="#0d1117" stroke="#b9a6ff" stroke-width="1.8" stroke-dasharray="2 5" stroke-linecap="round"/>
+<text x="1056" y="440" font-size="16" fill="#f2f5f9">Shared skills:</text>
+<text x="1056" y="462" font-size="16" fill="#f2f5f9">not verified</text>
+<rect x="20" y="488" width="1160" height="104" rx="9" fill="#0f262b" stroke="#23535a" stroke-width="1.8"/>
+<line x1="75.0" y1="516" x2="568" y2="516" stroke="#5cd6e0" stroke-width="6" stroke-linecap="round"/>
+<line x1="586" y1="516" x2="737" y2="516" stroke="#b9a6ff" stroke-width="6" stroke-linecap="round" stroke-dasharray="1 11"/>
+<line x1="773" y1="516" x2="935" y2="516" stroke="#b9a6ff" stroke-width="6" stroke-linecap="round" stroke-dasharray="1 11"/>
+<line x1="971" y1="516" x2="1093" y2="516" stroke="#b9a6ff" stroke-width="6" stroke-linecap="round" stroke-dasharray="1 11"/>
+<circle cx="75.0" cy="516" r="9" fill="#0d1117" stroke="#5cd6e0" stroke-width="5"/>
+<circle cx="187.0" cy="516" r="9" fill="#0d1117" stroke="#5cd6e0" stroke-width="5"/>
+<circle cx="313.0" cy="516" r="9" fill="#0d1117" stroke="#5cd6e0" stroke-width="5"/>
+<circle cx="432.0" cy="516" r="9" fill="#0d1117" stroke="#5cd6e0" stroke-width="5"/>
+<circle cx="568" cy="516" r="9" fill="#0d1117" stroke="#5cd6e0" stroke-width="5"/>
+<circle cx="755" cy="516" r="9" fill="#0d1117" stroke="#5cd6e0" stroke-width="5"/>
+<circle cx="661.5" cy="516" r="13" fill="#b9a6ff"/>
+<text x="661.5" y="521.5" font-size="16" fill="#1a1405" font-weight="700" text-anchor="middle">1</text>
+<circle cx="854.0" cy="516" r="13" fill="#b9a6ff"/>
+<text x="854.0" y="521.5" font-size="16" fill="#1a1405" font-weight="700" text-anchor="middle">2</text>
+<circle cx="953" cy="516" r="13" fill="#b9a6ff"/>
+<text x="953" y="521.5" font-size="16" fill="#1a1405" font-weight="700" text-anchor="middle">3</text>
+<circle cx="1111" cy="516" r="13" fill="#b9a6ff"/>
+<text x="1111" y="521.5" font-size="16" fill="#1a1405" font-weight="700" text-anchor="middle">4</text>
+<text x="36" y="566" font-size="26" fill="#5cd6e0" font-weight="700">Entwurf</text>
+<text x="162" y="554" font-size="16" fill="#f2f5f9">Garden IDs and addressed delivery for supported agents.</text>
+<text x="162" y="576" font-size="15" fill="#b4bfcc">Cross-host pair is a separate route, not a Herdr connection.</text>
+<text x="755" y="554" font-size="15" fill="#f2f5f9" text-anchor="middle">Bot addresses</text>
+<text x="755" y="576" font-size="15" fill="#b4bfcc" text-anchor="middle">pair unverified</text>
+<text x="953" y="554" font-size="15" fill="#f2f5f9" text-anchor="middle">No link shown</text>
+<text x="1111" y="554" font-size="15" fill="#f2f5f9" text-anchor="middle">Not integrated</text>
+<rect x="20" y="600" width="284" height="96" rx="9" fill="#1b1a2b" stroke="#b9a6ff" stroke-width="1.8" stroke-dasharray="2 5" stroke-linecap="round"/>
+<circle cx="44" cy="626" r="13" fill="#b9a6ff"/>
+<text x="44" y="631.5" font-size="16" fill="#1a1405" font-weight="700" text-anchor="middle">1</text>
+<text x="66" y="632" font-size="17" fill="#f2f5f9" font-weight="700">bot</text>
+<path d="M106 626h28" stroke="#b9a6ff" stroke-width="3" stroke-dasharray="1 7" stroke-linecap="round"/><path d="M136 620l9 6 -9 6z" fill="#b9a6ff"/>
+<text x="153" y="632" font-size="17" fill="#f2f5f9" font-weight="700">pi-durable</text>
+<text x="34" y="660" font-size="16" fill="#b4bfcc">Pair a bot with the workstation</text>
+<text x="34" y="681" font-size="16" fill="#b4bfcc">agent and prove a round trip.</text>
+<rect x="312" y="600" width="284" height="96" rx="9" fill="#1b1a2b" stroke="#b9a6ff" stroke-width="1.8" stroke-dasharray="2 5" stroke-linecap="round"/>
+<circle cx="336" cy="626" r="13" fill="#b9a6ff"/>
+<text x="336" y="631.5" font-size="16" fill="#1a1405" font-weight="700" text-anchor="middle">2</text>
+<text x="358" y="632" font-size="17" fill="#f2f5f9" font-weight="700">cloud agent</text>
+<path d="M467 626h28" stroke="#b9a6ff" stroke-width="3" stroke-dasharray="1 7" stroke-linecap="round"/><path d="M497 620l9 6 -9 6z" fill="#b9a6ff"/>
+<text x="514" y="632" font-size="17" fill="#f2f5f9" font-weight="700">bot</text>
+<text x="326" y="660" font-size="16" fill="#b4bfcc">The Cloudflare agent asks</text>
+<text x="326" y="681" font-size="16" fill="#b4bfcc">a bot at home for help.</text>
+<rect x="604" y="600" width="284" height="96" rx="9" fill="#1b1a2b" stroke="#b9a6ff" stroke-width="1.8" stroke-dasharray="2 5" stroke-linecap="round"/>
+<circle cx="628" cy="626" r="13" fill="#b9a6ff"/>
+<text x="628" y="631.5" font-size="16" fill="#1a1405" font-weight="700" text-anchor="middle">3</text>
+<text x="650" y="632" font-size="17" fill="#f2f5f9" font-weight="700">cloud agent</text>
+<path d="M759 626h28" stroke="#b9a6ff" stroke-width="3" stroke-dasharray="1 7" stroke-linecap="round"/><path d="M789 620l9 6 -9 6z" fill="#b9a6ff"/>
+<text x="806" y="632" font-size="17" fill="#f2f5f9" font-weight="700">others</text>
+<text x="618" y="660" font-size="16" fill="#b4bfcc">I send a Cloudflare agent</text>
+<text x="618" y="681" font-size="16" fill="#b4bfcc">to work for another person.</text>
+<rect x="896" y="600" width="284" height="96" rx="9" fill="#1b1a2b" stroke="#b9a6ff" stroke-width="1.8" stroke-dasharray="2 5" stroke-linecap="round"/>
+<circle cx="920" cy="626" r="13" fill="#b9a6ff"/>
+<text x="920" y="631.5" font-size="16" fill="#1a1405" font-weight="700" text-anchor="middle">4</text>
+<text x="942" y="632" font-size="17" fill="#f2f5f9" font-weight="700">Pi Roam</text>
+<path d="M1027 626h28" stroke="#b9a6ff" stroke-width="3" stroke-dasharray="1 7" stroke-linecap="round"/><path d="M1057 620l9 6 -9 6z" fill="#b9a6ff"/>
+<text x="1074" y="632" font-size="17" fill="#f2f5f9" font-weight="700">Entwurf</text>
+<text x="910" y="660" font-size="16" fill="#b4bfcc">After testing, Roam could</text>
+<text x="910" y="681" font-size="16" fill="#b4bfcc">become one more sibling.</text>
+</svg>
