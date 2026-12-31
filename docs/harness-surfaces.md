@@ -62,6 +62,31 @@ Entwurf claiming the native key later would be a policy change, not a one-line a
 
 Aside from the hook channel, the two surfaces are interchangeable. This is the resident-side counterpart to **Asymmetric Mitsein** (asymmetric coexistence) — pi can spawn or message native Claude Code without the native surface drifting from pi conventions. Both halves of the harness pair stay aligned regardless of which one the operator is sitting in.
 
+### Code Mode: Pi and native Claude Code
+
+Code Mode changes how a model calls tools; it is not a separate chat turn or citizen. Pi's `codemode: on` keeps tools that are already directly exposed alongside the script tool. We keep that choice rather than switching to `only`: direct calls suit a single source read, and scripts can gather, filter or combine results before returning them. Exposure still depends on the tool. Native Claude Code's Code Mode takes a different approach: the model calls `REPL` and `Poll`, and the script calls the tools.
+
+On 2026-12-31, Pi 1.12.0 with `pi-claude-code` and native Claude Code 2.1.358 used Claude Opus 5.6 for the same read-only probe: two reads and an intentionally failing Git command, called in parallel by one script. This was a comparison of the tool surfaces, not the models or ACP.
+
+| | Pi `codemode` (`on`) | Native Claude Code Code Mode |
+|---|---|---|
+| Result | Returned directly by the script tool | `REPL` acknowledged dispatch; the script result appeared in `Poll` |
+| Observed Bash failure | Fulfilled promise, numeric `exit_code: 128` | Fulfilled promise, `{ error: "Exit code 128\n…" }` from `tools.Bash` |
+| Other calls in the script | Both successful results remained | Both successful results remained |
+
+A fulfilled call is not proof the command succeeded; dispatch is not completion. No token or speed comparison was made. This Pi result does not certify Code Mode in pi-durable, which has a separate runtime and validation.
+
+### Pi with Claude Code as a model provider — opt-in trial
+
+[`pi-claude-code`](https://github.com/earendil-works/pi-claude-code) routes inference through `claude -p` using the existing Claude Code login. **Pi still owns the conversation, tools, and Pi `codemode`.** This is neither a native Claude Code session nor Entwurf's Claude ACP backend. It is a separate route to observe alongside ACP, not a setup default or a replacement for either route.
+
+```sh
+entwurf pi -e git:github.com/earendil-works/pi-claude-code@53f46bb5f05ac97c01f077b5bc7b6bb765ce415f \
+  --model claude-code/claude-opus-5-6 --thinking medium
+```
+
+The `-e` load is for this launch; `entwurf pi` adds `--entwurf-control` (pass it explicitly with a direct `pi` launch). A fresh start with this selector and one addressed send to pi-durable were observed. [Entwurf #190](https://github.com/junghan0611/entwurf/issues/190) records the stale sender label after a live model switch and a separately reported resume failure; a fresh start does not prove same-ID resume. Access and billing depend on the active Claude Code connection and vendor policy; a `(sub)` display or an overage error is not a no-charge guarantee. Entwurf owns the separate ACP adapter version and release.
+
 ## Pi Config ([`pi/`](../pi/))
 
 | File | Purpose |

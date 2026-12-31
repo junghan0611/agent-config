@@ -21,6 +21,8 @@ For a sibling request, use the backend and selector in the table. Pi defaults to
 - For Fable, use native `claude --model fable --effort medium` (`ccf`). For a fresh sibling, pass `backend: claude-code` and `model: fable`.
 - For Pi ACP launches through `entwurf_fresh_call`, pass the exact catalog ID without a thinking suffix. Pi's `defaultThinkingLevel` is `medium`. A project override or GLG's explicit session choice takes precedence.
 
+**Pi Opus is a separate opt-in trial:** `claude-code/claude-opus-5-6` is a Pi provider selector with the `pi-claude-code` extension loaded. It does not replace the native `claude-code` / `opus` entry above and is not a fresh-call default. See the [pinned command and observed limits](docs/harness-surfaces.md#pi-with-claude-code-as-a-model-provider--opt-in-trial).
+
 ## OpenCode Go in Pi
 
 | Name                | Exact model ID                    | Shell launcher | Launcher thinking | Use             |
