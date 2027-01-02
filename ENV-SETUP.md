@@ -78,7 +78,9 @@ BIBCLI_DIR=/data/org/resources
 GOG_ACCOUNT=<personal-google-account>
 ```
 
-## gog(Google) 인증 — 기기 추가 / 스코프 확장
+## gog(Google) 인증 — 스코프 확장과 헤드리스 기기
+
+**새 기기에서 개인 계정을 처음 붙일 때는 [검증된 personal 프로필](skills/gogcli/AUTH.md#first-login-on-a-new-machine--personal-profile)을 사용한다.** 아래 Gmail·Blogger 예제는 기존 권한에 스코프를 추가하는 예제이지, 새 기기의 전체 개인용 프로필이 아니다.
 
 경험칙: **스코프를 한 번에 다 넣으면 잘 안 된다.** 필요한 것만 최소로 넣는다.
 

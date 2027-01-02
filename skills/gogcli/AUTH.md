@@ -1,11 +1,26 @@
-# gog auth — keep the grant alive without touching its scope
+# gog auth — first login and renewal
 
-Read this only when a token expires (`invalid_grant`, exit 4), on the work
-reminder, or when Oracle needs the token. The goal is continuity, not scope
-change. Measured 2026-10-17 on v0.45.0. Scripts: `scripts/` beside this file
-(`~/repos/gh/agent-config/skills/gogcli/scripts/`).
+Use the explicit personal profile for a new machine. Renew an existing grant without widening it. The first-login profile below was used on 2027-01-02; the older renewal procedure was measured on v0.45.0. Scripts are in `scripts/` beside this file.
 
-## Procedure
+## First login on a new machine — personal profile
+
+Reuse the operator's existing **Desktop OAuth client**, not another host's account refresh token. Import the original client JSON with `gog auth credentials set '<desktop-client.json>' --client personal`. If the approved source is the existing Oracle client setting, transfer **only** the client JSON in a private temporary file (mode `0600`); a flat stored JSON must be wrapped as `{"installed": {...}}` for import. The import puts the client secret in the destination keyring. Delete the temporary copy; do not use `--insecure`. Oracle's own grant stays unchanged.
+
+On the target machine, with `GOG_ACCOUNT` set to the operator's personal Google account, run this and have the operator approve it in the browser:
+
+```sh
+gog auth add "$GOG_ACCOUNT" --client personal \
+  --services gmail,calendar,drive,searchconsole,youtube,analytics \
+  --drive-scope readonly \
+  --extra-scopes https://www.googleapis.com/auth/blogger \
+  --force-consent
+```
+
+This is the working personal profile: Gmail (`gmail.modify` in the verified grant), Calendar, Drive read-only, Search Console, YouTube read-only, Analytics read-only, and Blogger. Do not replace it with a Gmail-only recipe or the `user` preset. Oracle's older stored service list was `calendar,drive,gmail,searchconsole`; its accumulated grant was wider. Use the explicit profile above for a new host rather than reproducing the accumulated scopes. Drive read-only avoids depending on the old `drive.file` grant that conflicted with `youtube.readonly`.
+
+On Cyborg, Gmail, Calendar, Drive, Search Console, YouTube and Blogger read probes succeeded. Analytics consent was present, but `gog analytics accounts` reported that the OAuth project's Analytics Admin API was disabled. That is a project API setting, not a reason to start OAuth again. On v0.52.0, `gog auth list --check --json --no-input` reported the personal grant valid with the intended scopes. If `auto` uses `pass` and listing is empty while named Gmail reads work, check whether `PASSWORD_STORE_DIR` is a symlink: try its physical path for that command before reauthorizing. Oracle uses the file keyring.
+
+## Renew an existing grant
 
 | Step | Command | Notes |
 |------|---------|-------|
@@ -30,7 +45,7 @@ change. Measured 2026-10-17 on v0.45.0. Scripts: `scripts/` beside this file
 
 **Work expires on a cycle**: observed 2026-02-25 → 2026-05-24 (88 days) `invalid_grant`. The next grant (reminder created 05-24) was replaced on 08-07 after 75 days — whether it had expired is not recorded. Renewed 2026-10-17 → 88 days is 2027-01-13; the reminder is set for 2027-01-02 (11-week cadence, email 7 days ahead).
 
-**Personal cannot be reauthorized this way** (measured 2026-10-17): Google returns `400 invalid_request — scopes that cannot be requested together: [drive.file, youtube.readonly]`. Both were granted in separate past requests, and `include_granted_scopes` folds them into one request. Nothing changes locally on that error. While `valid` is true, leave personal alone — no expiry has been observed (granted 2026-07-20, still valid at 89 days). If it must be redone, choose an explicit scope set with GLG first (candidates: calendar, gmail, searchconsole + `--extra-scopes` blogger, youtube.readonly, analytics.readonly). That drops the unused chat/classroom/forms/script/drive scopes, and v0.45.0 has no direct switch for `include_granted_scopes` — `--drive-scope readonly` turns it off indirectly; `--dry-run` it before consenting.
+**Do not blindly renew the old personal grant this way.** On 2026-10-17, Google returned `400 invalid_request` when accumulated `drive.file` and `youtube.readonly` were combined. The error left local auth unchanged. Leave a valid grant alone; if it needs to be recreated, use the explicit personal profile above and verify the resulting scopes. Since v0.49.0, `gog auth add --no-include-granted-scopes` allows a retry with only the explicitly selected scopes if Google still rejects merged consent. This is a recovery option, not part of the tested first-login command; keep the same flags in both steps of remote auth.
 
 **Oracle** shares one `~/.config/gogcli` between the host and the bot containers (rw mount, `nixos-config/ORACLE.md`), so one import serves both. Its keyring password is the host's own `GOG_KEYRING_PASSWORD` in `~/.env.local`; export/import re-encrypts, so the two hosts' passwords need not match. Oracle's personal token is a separate grant (2026-07-20, 4 services) — do not overwrite it from here.
 
